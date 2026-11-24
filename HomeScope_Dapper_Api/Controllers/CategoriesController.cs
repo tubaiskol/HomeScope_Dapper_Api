@@ -1,0 +1,55 @@
+﻿using HomeScope_Dapper_Api.DTOs.CategoryDTOs;
+using HomeScope_Dapper_Api.Repositories.CategoryRepository;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HomeScope_Dapper_Api.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class CategoriesController : ControllerBase
+    {
+        private readonly ICategoryRepository _categoryRepository;
+        public CategoriesController(ICategoryRepository categoryRepository)
+        {
+            _categoryRepository = categoryRepository;
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllCategories()
+        {
+            var categories = await _categoryRepository.GetAllCategoriesAsync();
+            return Ok(categories);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateCategory(CreateCategoryDto categoryDto)
+        {
+            _categoryRepository.CreateCategory(categoryDto);
+            return Ok("Category created successfully.");
+        }
+
+        [HttpDelete("{categoryId:int}")]
+        public async Task<IActionResult> DeleteCategory(int categoryId)
+        {
+            _categoryRepository.DeleteCategory(categoryId);
+            return Ok("Category deleted successfully.");
+        }
+
+        [HttpPut("{categoryId:int}")]
+        public async Task<IActionResult> UpdateCategory(int categoryId, UpdateCategoryDto updateCategoryDto)
+        {
+            _categoryRepository.UpdateCategory(categoryId, updateCategoryDto);
+            return NoContent();
+
+        }
+
+        [HttpGet("{categoryId:int}")]
+        public async Task<IActionResult> GetCategoryById(int categoryId)
+        {
+            var category = await _categoryRepository.GetCategoryByIdAsync(categoryId);
+            return Ok(category);
+        }
+    }
+}
