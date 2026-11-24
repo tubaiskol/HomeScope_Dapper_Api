@@ -1,0 +1,6 @@
+@HomeScope_Dapper_Api_HostAddress = http://localhost:5001
+
+GET {{HomeScope_Dapper_Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
