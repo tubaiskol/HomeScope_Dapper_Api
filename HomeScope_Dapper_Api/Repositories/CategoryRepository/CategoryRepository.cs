@@ -28,7 +28,7 @@ namespace HomeScope_Dapper_Api.Repositories.CategoryRepository
         {
             string query = "DELETE FROM Category WHERE CategoryId = @categoryId";
             var parameter = new DynamicParameters();
-            parameter.Add(@"categoryId", categoryId);
+            parameter.Add("@categoryId", categoryId);
             using (var connection = _context.CreateConnection())
             {
                 await connection.ExecuteAsync(query, parameter);

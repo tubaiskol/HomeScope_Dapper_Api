@@ -26,7 +26,7 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
 
         public async Task<List<ResultProductWithCategoryDto?>> GetAllProductsWithCategoryAsync()
         {
-            string query = "SELECT p.ProductID, p.Title, p.Price, p.City, p.District, c.CategoryName FROM Product p INNER JOIN Category c ON p.ProductCategory = c.CategoryID";
+            string query = "SELECT p.ProductID, p.Title, p.Price,p.Address, p.City, p.District, c.CategoryName, p.Type, p.CoverImage  FROM Product p INNER JOIN Category c ON p.ProductCategory = c.CategoryID";
             var parameters = new DynamicParameters();
             using (var connection = _context.CreateConnection())
             {
