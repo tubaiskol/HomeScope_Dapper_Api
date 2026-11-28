@@ -1,0 +1,9 @@
+﻿namespace HomeScope_Dapper_UI.DTOs.ServiceDTos
+{
+    public class ResultServiceDto
+    {
+        public int ServiceID { get; set; }
+        public string ServiceName { get; set; }
+        public bool ServiceStatus { get; set; }
+    }
+}
