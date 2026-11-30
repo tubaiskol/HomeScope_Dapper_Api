@@ -1,0 +1,49 @@
+﻿@model UpdateCategoryDto
+@{
+    ViewData["Title"] = "Update Category";
+    Layout = "~/Views/Admin/Index.cshtml";
+}
+
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="bg-light rounded p-4">
+                <h6 class="mb-4">Update Category</h6>
+                <form method="post" asp-action="UpdateCategory">
+                    <input type="hidden" asp-for="CategoryId" />
+                    <div class="mb-3">
+                        <label asp-for="CategoryName" class="form-label">
+                            Category Name
+                        </label>
+
+                        <input asp-for="CategoryName"
+                               class="form-control"
+                               placeholder="Enter category name"
+                               required />
+
+                        <span asp-validation-for="CategoryName"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="CategoryStatus" class="form-label">
+                            Status
+                        </label>
+
+                        <select asp-for="CategoryStatus" class="form-select">
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary me-2">
+                        Save Changes
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

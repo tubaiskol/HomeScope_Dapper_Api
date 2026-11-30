@@ -1,0 +1,72 @@
+﻿@model List<ResultCategoryDto>
+@{
+    ViewData["Title"] = "Categories";
+    Layout = "~/Views/Admin/Index.cshtml";
+}
+
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="bg-light rounded h-100 p-4">
+                <h6 class="mb-4">Property Categories</h6>
+                <div class="table-responsive">
+                    <table class="table align-middle" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 80px;">ID</th>
+                                <th scope="col" style="width: 300px;">Category Name</th>
+                                <th scope="col" style="width: 150px;">Status</th>
+                                <th scope="col" class="text-center" style="width: 220px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Count == 0)
+                                {
+                                    <tr>
+                                    <td colspan="4"
+                                        class="text-center text-muted py-4">
+                                        No categories found.
+                                    </td>
+                                </tr>
+                                }
+                            else
+                             {
+                                @foreach (var category in Model)
+                                {
+                                    <tr>
+                                        <th scope="row">@category.CategoryId</th>
+                                        <td>@category.CategoryName</td>
+                                        <td>
+                                            <span class="badge @(category.CategoryStatus ? "bg-success" : "bg-secondary")">
+                                                @(category.CategoryStatus ? "Active" : "Inactive")
+                                            </span>
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            <a asp-controller="Category"
+                                               asp-action="UpdateCategory"
+                                               asp-route-categoryId="@category.CategoryId"
+                                               class="btn btn-sm btn-outline-primary me-2">
+                                                Update
+                                            </a>
+
+                                            <a asp-controller="Category"
+                                               asp-action="DeleteCategory"
+                                               asp-route-categoryId="@category.CategoryId"
+                                               class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                             }   
+                        </tbody>
+                    </table>
+                    <a href="/Category/CreateCategory/"
+                       class="btn btn-sm btn-outline-info">
+                        New Category
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
