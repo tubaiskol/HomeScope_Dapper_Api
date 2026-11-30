@@ -33,14 +33,14 @@ namespace HomeScope_Dapper_Api.Controllers
         [HttpDelete("{categoryId:int}")]
         public async Task<IActionResult> DeleteCategory(int categoryId)
         {
-            _categoryRepository.DeleteCategory(categoryId);
+            await _categoryRepository.DeleteCategory(categoryId);
             return Ok("Category deleted successfully.");
         }
 
         [HttpPut("{categoryId:int}")]
         public async Task<IActionResult> UpdateCategory(int categoryId, UpdateCategoryDto updateCategoryDto)
         {
-            _categoryRepository.UpdateCategory(categoryId, updateCategoryDto);
+            await _categoryRepository.UpdateCategory(categoryId, updateCategoryDto);
             return NoContent();
 
         }

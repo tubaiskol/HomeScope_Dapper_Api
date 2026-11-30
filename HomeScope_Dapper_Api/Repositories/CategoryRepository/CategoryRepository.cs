@@ -24,7 +24,7 @@ namespace HomeScope_Dapper_Api.Repositories.CategoryRepository
             }
         }
 
-        public async void DeleteCategory(int categoryId)
+        public async Task DeleteCategory(int categoryId)
         {
             string query = "DELETE FROM Category WHERE CategoryId = @categoryId";
             var parameter = new DynamicParameters();
@@ -57,16 +57,16 @@ namespace HomeScope_Dapper_Api.Repositories.CategoryRepository
             }
         }
 
-        public void UpdateCategory(int categoryId, UpdateCategoryDto categoryDto)
+        public async Task UpdateCategory(int categoryId, UpdateCategoryDto categoryDto)
         {
             string query = "UPDATE Category SET CategoryName=@categoryName, CategoryStatus=@categoryStatus where CategoryID=@categoryId";
             var parameters = new DynamicParameters();
-            parameters.Add("categoryId", categoryId);
-            parameters.Add(@"categoryName", categoryDto.CategoryName);
-            parameters.Add(@"categoryStatus", categoryDto.CategoryStatus);
+            parameters.Add("@categoryId", categoryId);
+            parameters.Add("@categoryName", categoryDto.CategoryName);
+            parameters.Add("@categoryStatus", categoryDto.CategoryStatus);
             using (var connection = _context.CreateConnection())
             {
-                connection.ExecuteAsync(query, parameters);
+                await connection.ExecuteAsync(query, parameters);
             }
         }
     }
