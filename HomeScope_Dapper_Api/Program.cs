@@ -5,6 +5,7 @@ using HomeScope_Dapper_Api.Repositories.ServiceRepository;
 using HomeScope_Dapper_Api.Repositories.WhoWeAreRepository;
 using HomeScope_Dapper_Api.Repositories.BottomGridRepository;
 using HomeScope_Dapper_Api.Repositories.PopularLocationRepository;
+using HomeScope_Dapper_Api.Repositories.TestimonialRepository;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,7 @@ builder.Services.AddTransient<IWhoWeAreRepository, WhoWeAreRepository>();
 builder.Services.AddTransient<IServiceRepository, ServiceRepository>();
 builder.Services.AddTransient<IBottomGridRepository, BottomGridRepository>();
 builder.Services.AddTransient<IPopularLocationRepository, PopularLocationRepository>();
+builder.Services.AddTransient<ITestimonialRepository, TestimonialRepository>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
