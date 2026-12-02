@@ -7,5 +7,7 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
         Task<List<ResultProductDto?>> GetAllProductsAsync();
         Task<List<ResultProductWithCategoryDto?>> GetAllProductsWithCategoryAsync();
         Task<ResultProductDto?> GetProductByIdAsync(int productId);
+        Task CreateProductAsync(CreateProductDto createProductDto);
+        Task<bool> DeleteProductAsync(int productId);
     }
 }

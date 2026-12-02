@@ -1,4 +1,5 @@
-﻿using HomeScope_Dapper_Api.Repositories.ProductRepository;
+﻿using HomeScope_Dapper_Api.DTOs.ProductDTOs;
+using HomeScope_Dapper_Api.Repositories.ProductRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,6 +23,13 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(products);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CreateProduct(CreateProductDto createProductDto)
+        {
+            await _productRepository.CreateProductAsync(createProductDto);
+            return Ok("Product created successfully.");
+        }
+
         [HttpGet("with-category")]
         public async Task<IActionResult> GetAllProductsWithCategory()
         {
@@ -29,7 +37,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(productsWithCategory);
         }
 
-        [HttpGet("{productId}")]
+        [HttpGet("{productId:int}")]
         public async Task<IActionResult> GetProductById(int productId)
         {
             var product = await _productRepository.GetProductByIdAsync(productId);
@@ -38,6 +46,18 @@ namespace HomeScope_Dapper_Api.Controllers
                 return NotFound();
             }
             return Ok(product);
+        }
+
+        [HttpDelete("{productId:int}")]
+        public async Task<IActionResult> DeleteProduct(int productId)
+        {
+            var deleted = await _productRepository.DeleteProductAsync(productId);
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
         }
     }
 }

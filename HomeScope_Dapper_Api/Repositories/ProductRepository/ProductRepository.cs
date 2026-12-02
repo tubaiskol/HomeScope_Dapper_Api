@@ -46,5 +46,23 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
                 return product;
             }
         }
+
+        public async Task CreateProductAsync(CreateProductDto createProductDto)
+        {
+            const string query = "INSERT INTO Product (Title, Price, City, District, Address, ProductCategory, CoverImage, Type) VALUES (@Title, @Price, @City, @District, @Address, @CategoryId, @CoverImage, @Type)";
+            using (var connection = _context.CreateConnection())
+            {
+                await connection.ExecuteAsync(query, createProductDto);
+            }
+        }
+
+        public async Task<bool> DeleteProductAsync(int productId)
+        {
+            const string query = "DELETE FROM Product WHERE ProductID = @productId";
+            using (var connection = _context.CreateConnection())
+            {
+                return await connection.ExecuteAsync(query, new { productId }) > 0;
+            }
+        }
     }
 }
