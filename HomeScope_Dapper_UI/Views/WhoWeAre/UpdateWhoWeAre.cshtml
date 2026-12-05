@@ -1,0 +1,78 @@
+﻿@model UpdateWhoWeAreDto
+
+@{
+    ViewData["Title"] = "Update Who We Are";
+    Layout = "~/Views/Admin/Index.cshtml";
+}
+
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="bg-light rounded p-4">
+                <h6 class="mb-4">Update Who We Are</h6>
+
+                <form method="post"
+                      asp-controller="WhoWeAre"
+                      asp-action="UpdateWhoWeAre">
+
+                    <input type="hidden" asp-for="WhoWeAreDetailId" />
+
+                    <div asp-validation-summary="All"
+                         class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label">
+                            Title
+                        </label>
+                        <input asp-for="Title"
+                               class="form-control"
+                               placeholder="Enter title"
+                               required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Subtitle" class="form-label">
+                            Subtitle
+                        </label>
+                        <input asp-for="Subtitle"
+                               class="form-control"
+                               placeholder="Enter subtitle"
+                               required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description1" class="form-label">
+                            First Description
+                        </label>
+                        <textarea asp-for="Description1"
+                                  class="form-control"
+                                  rows="5"
+                                  placeholder="Enter the first description"
+                                  required></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description2" class="form-label">
+                            Second Description
+                        </label>
+                        <textarea asp-for="Description2"
+                                  class="form-control"
+                                  rows="5"
+                                  placeholder="Enter the second description"
+                                  required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary me-2">
+                        Save Changes
+                    </button>
+
+                    <a asp-controller="WhoWeAre"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

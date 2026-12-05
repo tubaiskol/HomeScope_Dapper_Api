@@ -50,8 +50,5 @@ namespace HomeScope_Dapper_Api.Controllers
             var whoWeAre = await _whoWeAreRepository.GetWhoWeAreByIdAsync(whoWeAreDetailId);
             return Ok(whoWeAre);
         }
-
-
-
     }
 }

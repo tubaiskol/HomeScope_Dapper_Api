@@ -1,0 +1,90 @@
+﻿@model List<ResultWhoWeAreDto>
+
+@{
+    ViewData["Title"] = "Who We Are";
+    Layout = "~/Views/Admin/Index.cshtml";
+}
+
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="bg-light rounded h-100 p-4">
+                <h6 class="mb-4">Who We Are</h6>
+
+                <div class="table-responsive">
+                    <table class="table align-middle" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Title</th>
+                                <th scope="col">Subtitle</th>
+                                <th scope="col">First Description</th>
+                                <th scope="col">Second Description</th>
+                                <th scope="col" class="text-center">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (Model.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="6"
+                                        class="text-center text-muted py-4">
+                                        No records found.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <th scope="row">
+                                            @item.WhoWeAreDetailId
+                                        </th>
+
+                                        <td>@item.Title</td>
+
+                                        <td>@item.Subtitle</td>
+
+                                        <td style="min-width: 220px; white-space: normal;">
+                                            @item.Description1
+                                        </td>
+
+                                        <td style="min-width: 220px; white-space: normal;">
+                                            @item.Description2
+                                        </td>
+
+                                        <td class="text-center text-nowrap">
+                                            <a asp-controller="WhoWeAre"
+                                               asp-action="UpdateWhoWeAre"
+                                               asp-route-whoWeAreDetailId="@item.WhoWeAreDetailId"
+                                               class="btn btn-sm btn-outline-primary me-2">
+                                                Update
+                                            </a>
+
+                                            <a asp-controller="WhoWeAre"
+                                               asp-action="DeleteWhoWeAre"
+                                               asp-route-whoWeAreDetailId="@item.WhoWeAreDetailId"
+                                               class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+
+                    <a asp-controller="WhoWeAre"
+                       asp-action="CreateWhoWeAre"
+                       class="btn btn-sm btn-outline-info">
+                        New Who We Are
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
