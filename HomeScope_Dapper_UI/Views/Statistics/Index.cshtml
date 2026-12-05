@@ -1,0 +1,270 @@
+﻿@model ResultDashboardStatisticsDto
+@using System.Globalization
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Statistics";
+    Layout = "~/Views/Admin/Index.cshtml";
+}
+
+<div class="container-fluid pt-4 px-4">
+
+    <h6 class="mb-4">Statistics</h6>
+
+    <div class="row g-4">
+
+        <!-- 1. Total Listings -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
+                <i class="fa fa-home fa-3x text-primary"></i>
+                <div class="ms-3">
+                    <p class="mb-2">Total Listings</p>
+                    <h5 class="mb-0">@Model.ProductCount</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Categories -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
+                <i class="fa fa-list fa-3x text-primary"></i>
+                <div class="ms-3">
+                    <p class="mb-2">Categories</p>
+                    <h5 class="mb-0">@Model.CategoryCount</h5>
+
+                    <div class="d-flex flex-wrap gap-1 mt-2">
+                        <span class="badge bg-success">
+                            Active: @Model.ActiveCategoryCount
+                        </span>
+                        <span class="badge bg-secondary">
+                            Inactive: @Model.InactiveCategoryCount
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Apartment Listings -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
+                <i class="fa fa-building fa-3x text-primary"></i>
+                <div class="ms-3">
+                    <p class="mb-2">Apartment Listings</p>
+                    <h5 class="mb-0">@Model.ApartmentCount</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Average Listing Price -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
+                <i class="fa fa-coins fa-3x text-primary"></i>
+                <div class="ms-3">
+                    <p class="mb-2">Average Listing Price</p>
+                    <h5 class="mb-0">
+                        @Model.AverageProductPrice.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) ₺
+                    </h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Top Employee -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
+                <i class="fa fa-user-tie fa-3x text-primary"></i>
+                <div class="ms-3">
+                    <p class="mb-2">Top Employee by Listings</p>
+                    <h5 class="mb-0 text-break">
+                        @Model.EmployeeWithMostProducts
+                    </h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Top City -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
+                <i class="fa fa-map-marker-alt fa-3x text-primary"></i>
+                <div class="ms-3">
+                    <p class="mb-2">Top City</p>
+                    <h5 class="mb-0 text-break">
+                        @Model.CityWithMostProducts
+                    </h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Listings in Top City -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
+                <i class="fa fa-chart-bar fa-3x text-primary"></i>
+                <div class="ms-3">
+                    <p class="mb-2">Listings in Top City</p>
+                    <h5 class="mb-0">
+                        @Model.CityWithMostProductsCount
+                    </h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. Top Category -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
+                <i class="fa fa-trophy fa-3x text-primary"></i>
+                <div class="ms-3">
+                    <p class="mb-2">Top Category</p>
+                    <h5 class="mb-0 text-break">
+                        @Model.CategoryWithMostProducts
+                    </h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. Listings by Category -->
+        <div class="col-sm-12 col-xl-6">
+            <div class="bg-light rounded h-100 p-4">
+                <h6 class="mb-4">Listings by Category</h6>
+
+                <canvas id="category-chart"
+                        data-labels="@JsonSerializer.Serialize(Model.CategoryStatistics.Select(x => x.CategoryName))"
+                        data-values="@JsonSerializer.Serialize(Model.CategoryStatistics.Select(x => x.ProductCount))">
+                </canvas>
+            </div>
+        </div>
+
+        <!-- 10. Listings by Type -->
+        <div class="col-sm-12 col-xl-6">
+            <div class="bg-light rounded h-100 p-4">
+                <h6 class="mb-4">Listings by Type</h6>
+
+                <canvas id="listing-type-chart"
+                        data-labels="@JsonSerializer.Serialize(Model.ListingTypeStatistics.Select(x => x.Type))"
+                        data-values="@JsonSerializer.Serialize(Model.ListingTypeStatistics.Select(x => x.ProductCount))">
+                </canvas>
+            </div>
+        </div>
+
+        <!-- Latest Listings -->
+        <div class="col-12">
+            <div class="bg-light rounded p-4">
+
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <h6 class="mb-0">Latest Listings</h6>
+
+                    <a asp-controller="Product" asp-action="Index">
+                        Show All
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead>
+                            <tr class="text-dark">
+                                <th scope="col">ID</th>
+                                <th scope="col">Image</th>
+                                <th scope="col">Title</th>
+                                <th scope="col">Category</th>
+                                <th scope="col">Location</th>
+                                <th scope="col">Type</th>
+                                <th scope="col" class="text-end">Price</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (Model.LatestProducts.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        No listings found.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var product in Model.LatestProducts)
+                                {
+                                    <tr>
+                                        <td>@product.ProductID</td>
+
+                                        <td>
+                                            @if (!string.IsNullOrWhiteSpace(product.CoverImage))
+                                            {
+                                                <img src="@product.CoverImage"
+                                                     alt="@product.Title"
+                                                     class="rounded"
+                                                     width="80"
+                                                     height="55"
+                                                     style="object-fit: cover;"
+                                                     loading="lazy" />
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">
+                                                    No image
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <td>@product.Title</td>
+
+                                        <td>
+                                            @(product.CategoryName ?? "—")
+                                        </td>
+
+                                        <td>
+                                            @product.City / @product.District
+                                        </td>
+
+                                        <td class="text-nowrap">
+                                            @product.Type
+                                        </td>
+
+                                        <td class="text-end text-nowrap">
+                                            @product.Price.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) ₺
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function createListingChart(canvasId) {
+            const canvas = document.getElementById(canvasId);
+
+            if (!canvas) {
+                return;
+            }
+
+            const labels = JSON.parse(canvas.dataset.labels);
+            const values = JSON.parse(canvas.dataset.values);
+
+            new Chart(canvas.getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Listings",
+                        backgroundColor: "rgba(0, 156, 255, .7)",
+                        borderColor: "rgba(0, 156, 255, 1)",
+                        borderWidth: 1,
+                        data: values
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        }
+
+        createListingChart("category-chart");
+        createListingChart("listing-type-chart");
+    </script>
+}
