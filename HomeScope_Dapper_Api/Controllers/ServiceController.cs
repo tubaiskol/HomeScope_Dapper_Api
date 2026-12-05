@@ -1,4 +1,5 @@
-﻿using HomeScope_Dapper_Api.Repositories.ServiceRepository;
+﻿using HomeScope_Dapper_Api.DTOs.ServiceDTOs;
+using HomeScope_Dapper_Api.Repositories.ServiceRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,6 +21,33 @@ namespace HomeScope_Dapper_Api.Controllers
         {
             var services = await _serviceRepository.GetAllServicesAsync();
             return Ok(services);
+        }
+        [HttpPost]
+        public async Task<IActionResult> CreateService(CreateServiceDto createServiceDto)
+        {
+            _serviceRepository.CreateService(createServiceDto);
+            return Ok("Service created successfully.");
+        }
+
+        [HttpDelete("{serviceId:int}")]
+        public async Task<IActionResult> DeleteServiceById(int serviceId)
+        {
+            _serviceRepository.DeleteService(serviceId);
+            return Ok("Service deleted successfully.");
+        }
+
+        [HttpPut("{serviceId:int}")]
+        public async Task<IActionResult> UpdateService(int serviceId, UpdateServiceDto updateServiceDto)
+        {
+            _serviceRepository.UpdateService(serviceId, updateServiceDto);
+            return Ok("Service updated successfully.");
+        }
+
+        [HttpGet("{serviceId:int}")]
+        public async Task<IActionResult> GetServiceById(int serviceId)
+        {
+            var service = await _serviceRepository.GetServiceByIdAsync(serviceId);
+            return Ok(service);
         }
     }
 }

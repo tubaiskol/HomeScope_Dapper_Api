@@ -1,5 +1,6 @@
 ﻿using Dapper;
 using HomeScope_Dapper_Api.DTOs.ServiceDTOs;
+using HomeScope_Dapper_Api.DTOs.WhoWeAreDTOs;
 using HomeScope_Dapper_Api.Models.DapperContext;
 
 namespace HomeScope_Dapper_Api.Repositories.ServiceRepository
@@ -12,33 +13,62 @@ namespace HomeScope_Dapper_Api.Repositories.ServiceRepository
             _context = context;
         }
 
-        public void CreateService(CreateServiceDto serviceDto)
+        public async void CreateService(CreateServiceDto serviceDto)
         {
-            throw new NotImplementedException();
+            string query = "insert into Service (ServiceName, ServiceStatus) values (@ServiceName, @ServiceStatus)";
+            var parameters = new DynamicParameters();
+            parameters.Add("@ServiceName", serviceDto.ServiceName);
+            parameters.Add("@ServiceStatus", serviceDto.ServiceStatus);
+            using (var connection = _context.CreateConnection())
+            {
+                await connection.ExecuteAsync(query, parameters);
+            }
         }
 
-        public void DeleteService(int serviceId)
+        public async void DeleteService(int serviceId)
         {
-            throw new NotImplementedException();
+            string query = "DELETE FROM Service WHERE ServiceID = @serviceId";
+            var parameters = new DynamicParameters();
+            parameters.Add("@ServiceID", serviceId);
+            using (var connection = _context.CreateConnection())
+            {
+                await connection.ExecuteAsync(query, parameters);
+            }
         }
 
         public async Task<List<ResultServiceDto>> GetAllServicesAsync()
         {
             string query = "SELECT * FROM Service";
-            using (var connection = _context.CreateConnection()){
+            using (var connection = _context.CreateConnection())
+            {
                 var services = await connection.QueryAsync<ResultServiceDto>(query);
                 return services.ToList();
             }
         }
 
-        public Task<GetServiceDto?> GetServiceByIdAsync(int serviceId)
+        public async Task<GetServiceDto?> GetServiceByIdAsync(int serviceId)
         {
-            throw new NotImplementedException();
+            string query = "SELECT * FROM Service WHERE ServiceID = @serviceId";
+            var parameters = new DynamicParameters();
+            parameters.Add("@serviceId", serviceId);
+            using (var connection = _context.CreateConnection())
+            {
+                var service = await connection.QueryFirstOrDefaultAsync<GetServiceDto>(query, parameters);
+                return service;
+            }
         }
 
-        public void UpdateService(int serviceId, UpdateServiceDto updateServiceDto)
+        public async void UpdateService(int serviceId, UpdateServiceDto updateServiceDto)
         {
-            throw new NotImplementedException();
+            string query = "UPDATE Service SET ServiceName = @ServiceName, ServiceStatus = @ServiceStatus WHERE ServiceID = @ServiceID";
+            var parameters = new DynamicParameters();
+            parameters.Add("@ServiceID", serviceId);
+            parameters.Add("@ServiceName", updateServiceDto.ServiceName);
+            parameters.Add("@ServiceStatus", updateServiceDto.ServiceStatus);
+            using (var connection = _context.CreateConnection())
+            {
+                await connection.ExecuteAsync(query, parameters);
+            }
         }
     }
 }
