@@ -1,6 +1,8 @@
 ﻿using Dapper;
+using HomeScope_Dapper_Api.DTOs.EmployeeDTOs;
 using HomeScope_Dapper_Api.DTOs.PopularLocationDTOs;
 using HomeScope_Dapper_Api.Models.DapperContext;
+using System.Reflection.Metadata;
 
 namespace HomeScope_Dapper_Api.Repositories.PopularLocationRepository
 {
@@ -11,14 +13,27 @@ namespace HomeScope_Dapper_Api.Repositories.PopularLocationRepository
         {
             _context = context;
         }
-        public void CreatePopularLocation(CreatePopularLocationDto popularLocationDto)
+        public async Task CreatePopularLocation(CreatePopularLocationDto popularLocationDto)
         {
-            throw new NotImplementedException();
+            string query = "insert into PopularLocation (CityName, ImageUrl) values (@cityName, @imageUrl)";
+            var parameters = new DynamicParameters();
+            parameters.Add(@"cityName", popularLocationDto.CityName);
+            parameters.Add(@"imageUrl", popularLocationDto.ImageUrl);
+            using (var connection = _context.CreateConnection())
+            {
+                await connection.ExecuteAsync(query, parameters);
+            }
         }
 
-        public void DeletePopularLocation(int popularLocationId)
+        public async Task DeletePopularLocation(int locationId)
         {
-            throw new NotImplementedException();
+            string query = "DELETE FROM PopularLocation WHERE LocationID = @locationId";
+            var parameters = new DynamicParameters();
+            parameters.Add(@"locationId", locationId);
+            using (var connection = _context.CreateConnection())
+            {
+                await connection.ExecuteAsync(query, parameters);
+            }
         }
 
         public async Task<List<ResultPopularLocationDto>> GetAllPopularLocationsAsync()
@@ -32,14 +47,30 @@ namespace HomeScope_Dapper_Api.Repositories.PopularLocationRepository
            
         }
 
-        public Task<GetPopularLocationDto?> GetPopularLocationByIdAsync(int popularLocationId)
+        public async Task<GetPopularLocationDto?> GetPopularLocationByIdAsync(int locationId)
         {
-            throw new NotImplementedException();
+            string query = "SELECT * FROM PopularLocation WHERE LocationID = @locationId";
+            var parameter = new DynamicParameters();
+            parameter.Add(@"locationId", locationId);
+            using (var connection = _context.CreateConnection())
+            {
+                var popularLocation = await connection.QueryFirstOrDefaultAsync<GetPopularLocationDto>(query, parameter);
+                return popularLocation;
+            }
         }
 
-        public void UpdatePopularLocation(int popularLocationId, UpdatePopularLocationDto updatePopularLocationDto)
+        public async Task UpdatePopularLocation(int locationId, UpdatePopularLocationDto updatePopularLocationDto)
         {
-            throw new NotImplementedException();
+            string query = "UPDATE PopularLocation SET CityName=@cityName, ImageUrl=@imageUrl WHERE LocationID=@locationId";
+            var parameters = new DynamicParameters();
+            parameters.Add(@"locationId", locationId);
+            parameters.Add("@cityName", updatePopularLocationDto.CityName);
+            parameters.Add("@imageUrl", updatePopularLocationDto.ImageUrl);
+
+            using (var connection = _context.CreateConnection())
+            {
+                await connection.ExecuteAsync(query, parameters);
+            }
         }
     }
 }

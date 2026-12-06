@@ -1,4 +1,6 @@
-﻿using HomeScope_Dapper_Api.Repositories.PopularLocationRepository;
+﻿using HomeScope_Dapper_Api.DTOs.EmployeeDTOs;
+using HomeScope_Dapper_Api.DTOs.PopularLocationDTOs;
+using HomeScope_Dapper_Api.Repositories.PopularLocationRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,6 +21,33 @@ namespace HomeScope_Dapper_Api.Controllers
         {
             var popularLocations = await _popularLocationRepository.GetAllPopularLocationsAsync();
             return Ok(popularLocations);
+        }
+        [HttpPost]
+        public async Task<IActionResult> CreatePopularLocation(CreatePopularLocationDto popularLocationDto)
+        {
+            await _popularLocationRepository.CreatePopularLocation(popularLocationDto);
+            return Ok("Popular location created successfully.");
+        }
+
+        [HttpDelete("{locationId:int}")]
+        public async Task<IActionResult> DeletePopularLocation(int locationId)
+        {
+             await _popularLocationRepository.DeletePopularLocation(locationId);
+            return Ok("Popular location deleted successfully.");
+        }
+
+        [HttpPut("{locationId:int}")]
+        public async Task<IActionResult> UpdatePopularLocation(int locationId, UpdatePopularLocationDto updatePopularLocationDto)
+        {
+            await _popularLocationRepository.UpdatePopularLocation(locationId, updatePopularLocationDto);
+            return NoContent();
+
+        }
+        [HttpGet("{locationId:int}")]
+        public async Task<IActionResult> GetPopularLocationById(int locationId)
+        {
+            var popularLocation = await _popularLocationRepository.GetPopularLocationByIdAsync(locationId);
+            return Ok(popularLocation);
         }
     }
 }
