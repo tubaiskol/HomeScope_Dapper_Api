@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Properties";
     Layout = "~/Views/Admin/Index.cshtml";
+    int count = 0;
 }
 
 <div class="container-fluid pt-4 px-4">
@@ -45,8 +46,9 @@
                             {
                                 @foreach (var product in Model)
                                 {
+                                    count++;
                                     <tr>
-                                        <th scope="row">@product.productID</th>
+                                        <th scope="row">@count</th>
 
                                         <td>
                                             <img src="@product.coverImage"

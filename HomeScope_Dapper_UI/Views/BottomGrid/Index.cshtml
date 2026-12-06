@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Bottom Grid";
     Layout = "~/Views/Admin/Index.cshtml";
+    int count = 0;
 }
 
 <div class="container-fluid pt-4 px-4">
@@ -41,9 +42,10 @@
                             {
                                 @foreach (var item in Model)
                                 {
+                                    count++;
                                     <tr>
                                         <th scope="row">
-                                            @item.BottomGridID
+                                            @count
                                         </th>
 
                                         <td>

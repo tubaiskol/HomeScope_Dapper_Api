@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Categories";
     Layout = "~/Views/Admin/Index.cshtml";
+    int count = 0;
 }
 
 <div class="container-fluid pt-4 px-4">
@@ -33,8 +34,9 @@
                              {
                                 @foreach (var category in Model)
                                 {
+                                    count++;
                                     <tr>
-                                        <th scope="row">@category.CategoryId</th>
+                                        <th scope="row">@count</th>
                                         <td>@category.CategoryName</td>
                                         <td>
                                             <span class="badge @(category.CategoryStatus ? "bg-success" : "bg-secondary")">
