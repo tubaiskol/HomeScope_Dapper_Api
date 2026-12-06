@@ -6,10 +6,10 @@ namespace HomeScope_Dapper_Api.Repositories.BottomGridRepository
     public interface IBottomGridRepository
     {
         Task<List<ResultBottomGridDto>> GetAllBottomGridsAsync();
-        void CreateBottomGrid(CreateBottomGridDto bottomGridDto);
+        Task CreateBottomGrid(CreateBottomGridDto bottomGridDto);
 
-        void DeleteBottomGrid(int bottomGridId);
-        void UpdateBottomGrid(int bottomGridId, UpdateBottomGridDto updateBottomGridDto);
+        Task DeleteBottomGrid(int bottomGridId);
+        Task UpdateBottomGrid(int bottomGridId, UpdateBottomGridDto updateBottomGridDto);
         Task<GetBottomGridDto?> GetBottomGridByIdAsync(int bottomGridId);
     }
 }

@@ -1,0 +1,96 @@
+﻿@model List<ResultBottomGridDto>
+
+@{
+    ViewData["Title"] = "Bottom Grid";
+    Layout = "~/Views/Admin/Index.cshtml";
+}
+
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="bg-light rounded h-100 p-4">
+                <h6 class="mb-4">Bottom Grid</h6>
+
+                <div class="table-responsive">
+                    <table class="table align-middle" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Icon</th>
+                                <th scope="col">Title</th>
+                                <th scope="col">Description</th>
+                                <th scope="col">Button Text</th>
+                                <th scope="col">Button URL</th>
+                                <th scope="col" class="text-center">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (Model.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="7"
+                                        class="text-center text-muted py-4">
+                                        No bottom grid records found.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <th scope="row">
+                                            @item.BottomGridID
+                                        </th>
+
+                                        <td>
+                                            <i class="@item.Icon"
+                                               aria-hidden="true"></i>
+                                        </td>
+
+                                        <td>@item.Title</td>
+
+                                        <td style="min-width: 220px; white-space: normal;">
+                                            @item.Description
+                                        </td>
+
+                                        <td>@item.ButtonText</td>
+
+                                        <td class="text-break">
+                                            @item.ButtonUrl
+                                        </td>
+
+                                        <td class="text-center text-nowrap">
+                                            <a asp-controller="BottomGrid"
+                                               asp-action="UpdateBottomGrid"
+                                               asp-route-bottomGridId="@item.BottomGridID"
+                                               class="btn btn-sm btn-outline-primary me-2">
+                                                Update
+                                            </a>
+
+                                            <a asp-controller="BottomGrid"
+                                               asp-action="DeleteBottomGrid"
+                                               asp-route-bottomGridId="@item.BottomGridID"
+                                               class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+
+                    <a asp-controller="BottomGrid"
+                       asp-action="CreateBottomGrid"
+                       class="btn btn-sm btn-outline-info">
+                        New Bottom Grid
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
