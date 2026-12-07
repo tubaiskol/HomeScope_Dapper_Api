@@ -1,69 +1,81 @@
-﻿<div class="w3l-news" id="news">
+﻿@model List<ResultProductDto>
+
+<style>
+    .w3l-news .deal-card {
+        overflow: hidden;
+        border-radius: 12px;
+    }
+
+    .w3l-news .deal-image-frame {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 280px;
+        overflow: hidden;
+        background-color: #f1f3f5;
+    }
+
+    .w3l-news .deal-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center;
+    }
+
+    .w3l-news .deal-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 2;
+        padding: 6px 10px;
+        border-radius: 6px;
+    }
+
+    .w3l-news .deal-info {
+        flex-grow: 1;
+    }
+
+    .w3l-news .deal-info h4 {
+        min-height: 2.7em;
+    }
+
+    .w3l-news .grids5-info.deal-card:hover img {
+        transform: none;
+    }
+</style>
+
+<div class="w3l-news" id="news">
     <section id="grids5-block" class="py-5">
         <div class="container py-lg-5 py-md-4 py-2">
             <h3 class="title-big text-center">Today’s Property Deals</h3>
-            <div class="row mt-lg-5 mt-4 pt-3">
-                <div class="col-lg-4 col-md-6 mt-md-0 mt-sm-4">
-                    <div class="grids5-info">
-                        <span class="posted-date">
-                            <a href="#blog-single">
-                                <span class="small">2020</span>
-                                <span class="big">16</span>
-                                <span class="small">October</span>
-                            </a>
-                        </span>
-                        <a href="#blog-single" class="d-block zoom">
-                            <img src="~/starter/assets/images/p1.jpg" alt=""
-                                 class="img-fluid news-image" />
-                        </a>
-                        <div class="blog-info">
-                            <a href="#category" class="category">Apartment</a>
-                            <h4><a href="#blog-single">	Bright Apartment in Kadikoy</a></h4>
-                            <p>Bright interiors and a private balcony, close to transport and local amenities.</p>
+            @if (Model.Count == 0)
+            {
+                <p class="text-center text-muted mt-4">There are no property deals available today.</p>
+            }
+            else
+            {
+                <div class="row mt-lg-5 mt-4 pt-3 justify-content-center align-items-stretch">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col-lg-4 col-md-6 mt-4">
+                            <div class="grids5-info deal-card h-100 d-flex flex-column">
+                                <div class="deal-image-frame">
+                                    <span class="badge bg-warning text-dark deal-badge">Deal of the day</span>
+                                    <img src="@product.coverImage" alt="@product.title" class="img-fluid news-image deal-image" />
+                                </div>
+                                <div class="blog-info deal-info">
+                                    <span class="category">@product.categoryName · @product.type</span>
+                                    <h4>@product.title</h4>
+                                    <p>@product.address, @product.district, @product.city</p>
+                                    <p class="fw-bold">@product.price.ToString("N2")</p>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    }
                 </div>
-                <div class="col-lg-4 col-md-6 mt-md-0 mt-5">
-                    <div class="grids5-info">
-                        <span class="posted-date">
-                            <a href="#blog-single">
-                                <span class="small">2020</span>
-                                <span class="big">19</span>
-                                <span class="small">October</span>
-                            </a>
-                        </span>
-                        <a href="#blog-single" class="d-block zoom">
-                            <img src="~/starter/assets/images/p2.jpg" alt=""
-                                 class="img-fluid news-image" />
-                        </a>
-                        <div class="blog-info">
-                            <a href="#category" class="category">Detached House</a>
-                            <h4><a href="#blog-single">Garden House in Beykoz</a></h4>
-                            <p>A detached house with a private garden and generous living space.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6 mt-lg-0 mt-5">
-                    <div class="grids5-info">
-                        <span class="posted-date">
-                            <a href="#blog-single">
-                                <span class="small">2020</span>
-                                <span class="big">20</span>
-                                <span class="small">October</span>
-                            </a>
-                        </span>
-                        <a href="#blog-single" class="d-block zoom">
-                            <img src="~/starter/assets/images/p3.jpg" alt=""
-                                 class="img-fluid news-image" />
-                        </a>
-                        <div class="blog-info">
-                            <a href="#category" class="category">Villa</a>
-                            <h4><a href="#blog-single">Modern Villa in Sariyer</a></h4>
-                            <p>A modern villa with a private pool, landscaped garden, and forest views.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            }
         </div>
     </section>
 </div>

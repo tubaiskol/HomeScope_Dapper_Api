@@ -1,0 +1,78 @@
+@model List<ResultProductDto>
+
+@{
+    ViewData["Title"] = "Today's Property Deals";
+    Layout = "~/Views/Admin/Index.cshtml";
+}
+
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="bg-light rounded h-100 p-4">
+                <h6 class="mb-4">Today's Property Deals</h6>
+                @if (TempData["ProductMessage"] is string productMessage)
+                {
+                    <div class="alert alert-info" role="alert">@productMessage</div>
+                }
+                <div class="table-responsive">
+                    <table class="table align-middle" style="width: 100%; table-layout: fixed; min-width: 1350px;">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 5%;">ID</th>
+                                <th scope="col" style="width: 9%;">Image</th>
+                                <th scope="col" style="width: 22%;">Property Title</th>
+                                <th scope="col" style="width: 10%;">Category</th>
+                                <th scope="col" style="width: 11%;">Price</th>
+                                <th scope="col" style="width: 7%;">City</th>
+                                <th scope="col" style="width: 9%;">District</th>
+                                <th scope="col" style="width: 8%;">Listing Type</th>
+                                <th scope="col" style="width: 7%;">Deal</th>
+                                <th scope="col" class="text-center" style="width: 22%;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="10" class="text-center text-muted py-4">
+                                        No today's property deals found.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var product in Model)
+                                {
+                                    <tr>
+                                        <th scope="row">@product.productID</th>
+                                        <td>
+                                            <img src="@product.coverImage" alt="@product.title" loading="lazy" class="rounded" style="width: 90px; height: 65px; object-fit: cover;" />
+                                        </td>
+                                        <td>@product.title</td>
+                                        <td>@product.categoryName</td>
+                                        <td class="text-nowrap">@product.price.ToString("N2")</td>
+                                        <td>@product.city</td>
+                                        <td>@product.district</td>
+                                        <td class="text-nowrap">
+                                            <span class="badge @(product.type?.Trim() == "For Rent" ? "bg-info text-dark" : "bg-primary")">@product.type</span>
+                                        </td>
+                                        <td><span class="badge bg-warning text-dark">Yes</span></td>
+                                        <td class="text-center">
+                                            <div class="d-inline-flex align-items-center gap-2 text-nowrap">
+                                                <a asp-controller="Product" asp-action="UpdateProduct" asp-route-productId="@product.productID" asp-route-returnTo="/TodaysPropertyDeals" class="btn btn-sm btn-outline-primary">Update</a>
+                                                <form asp-controller="Product" asp-action="DeleteProduct" asp-route-productId="@product.productID" method="post" class="d-inline">
+                                                    <input type="hidden" name="returnTo" value="/TodaysPropertyDeals" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
