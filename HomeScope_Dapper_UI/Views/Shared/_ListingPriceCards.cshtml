@@ -1,0 +1,31 @@
+@model ResultDashboardStatisticsDto
+@using System.Globalization
+
+@{
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
+    var priceCards = new[]
+    {
+        (Label: "Average Sale Price", Amount: Model.AverageSalePrice, Unit: "₺", Icon: "fa-coins"),
+        (Label: "Average Monthly Rent", Amount: Model.AverageMonthlyRent, Unit: "₺ / month", Icon: "fa-key")
+    };
+}
+
+@foreach (var card in priceCards)
+{
+    <div class="col">
+        <div class="bg-light rounded d-flex align-items-center gap-3 p-4 h-100">
+            <i class="fa @card.Icon fa-2x text-primary" aria-hidden="true"></i>
+            <div>
+                <p class="mb-1">@card.Label</p>
+                @if (card.Amount is decimal amount)
+                {
+                    <p class="h5 mb-0">@amount.ToString("N2", culture) <small>@card.Unit</small></p>
+                }
+                else
+                {
+                    <p class="mb-0 text-muted">No data</p>
+                }
+            </div>
+        </div>
+    </div>
+}

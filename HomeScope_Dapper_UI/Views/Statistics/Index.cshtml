@@ -1,5 +1,4 @@
 ﻿@model ResultDashboardStatisticsDto
-@using System.Globalization
 @using System.Text.Json
 
 @{
@@ -11,8 +10,11 @@
 
     <h6 class="mb-4">Statistics</h6>
 
-    <div class="row g-4">
+    <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
+        <partial name="_ListingPriceCards" model="Model" />
+    </div>
 
+    <div class="row g-4">
         <!-- 1. Total Listings -->
         <div class="col-sm-6 col-xl-3">
             <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
@@ -51,19 +53,6 @@
                 <div class="ms-3">
                     <p class="mb-2">Apartment Listings</p>
                     <h5 class="mb-0">@Model.ApartmentCount</h5>
-                </div>
-            </div>
-        </div>
-
-        <!-- 4. Average Listing Price -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
-                <i class="fa fa-coins fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Average Listing Price</p>
-                    <h5 class="mb-0">
-                        @Model.AverageProductPrice.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) ₺
-                    </h5>
                 </div>
             </div>
         </div>
@@ -144,93 +133,6 @@
             </div>
         </div>
 
-        <!-- Latest Listings -->
-        <div class="col-12">
-            <div class="bg-light rounded p-4">
-
-                <div class="d-flex align-items-center justify-content-between mb-4">
-                    <h6 class="mb-0">Latest Listings</h6>
-
-                    <a asp-controller="Product" asp-action="Index">
-                        Show All
-                    </a>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table align-middle table-hover mb-0">
-                        <thead>
-                            <tr class="text-dark">
-                                <th scope="col">ID</th>
-                                <th scope="col">Image</th>
-                                <th scope="col">Title</th>
-                                <th scope="col">Category</th>
-                                <th scope="col">Location</th>
-                                <th scope="col">Type</th>
-                                <th scope="col" class="text-end">Price</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @if (Model.LatestProducts.Count == 0)
-                            {
-                                <tr>
-                                    <td colspan="7" class="text-center py-4">
-                                        No listings found.
-                                    </td>
-                                </tr>
-                            }
-                            else
-                            {
-                                @foreach (var product in Model.LatestProducts)
-                                {
-                                    <tr>
-                                        <td>@product.ProductID</td>
-
-                                        <td>
-                                            @if (!string.IsNullOrWhiteSpace(product.CoverImage))
-                                            {
-                                                <img src="@product.CoverImage"
-                                                     alt="@product.Title"
-                                                     class="rounded"
-                                                     width="80"
-                                                     height="55"
-                                                     style="object-fit: cover;"
-                                                     loading="lazy" />
-                                            }
-                                            else
-                                            {
-                                                <span class="text-muted small">
-                                                    No image
-                                                </span>
-                                            }
-                                        </td>
-
-                                        <td>@product.Title</td>
-
-                                        <td>
-                                            @(product.CategoryName ?? "—")
-                                        </td>
-
-                                        <td>
-                                            @product.City / @product.District
-                                        </td>
-
-                                        <td class="text-nowrap">
-                                            @product.Type
-                                        </td>
-
-                                        <td class="text-end text-nowrap">
-                                            @product.Price.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) ₺
-                                        </td>
-                                    </tr>
-                                }
-                            }
-                        </tbody>
-                    </table>
-                </div>
-
-            </div>
-        </div>
     </div>
 </div>
 

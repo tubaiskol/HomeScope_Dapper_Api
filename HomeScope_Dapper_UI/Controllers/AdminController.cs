@@ -6,7 +6,7 @@ namespace HomeScope_Dapper_UI.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction(nameof(DashboardController.Index), "Dashboard");
         }
     }
 }

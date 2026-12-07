@@ -1,7 +1,5 @@
 ﻿using HomeScope_Dapper_UI.DTOs.StatisticsDTOs;
-using HomeScope_Dapper_UI.DTOs.ProductDTOs;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
@@ -28,9 +26,6 @@ namespace HomeScope_Dapper_UI.Controllers
             //listing type chart data
             response.ListingTypeStatistics = await httpClient.GetFromJsonAsync<List<ResultListingTypeStatisticsDto>>("https://localhost:44311/api/Statistics/product-count-by-type")?? new List<ResultListingTypeStatisticsDto>();
 
-            // latest 5 products data
-            response.LatestProducts = await httpClient.GetFromJsonAsync<List<ResultProductWithCategoryDto>>("https://localhost:44311/api/Statistics/latest-products")?? new List<ResultProductWithCategoryDto>();
-            
             return View(response);
         }
     }
