@@ -33,14 +33,22 @@ namespace HomeScope_Dapper_Api.Repositories.StatisticsRepository
             }
         }
 
-        public decimal AverageProductPrice()
+        public ResultListingPriceAveragesDto GetListingPriceAverages()
         {
-            string query = "SELECT AVG(Price) FROM Product";
+            const string query = """
+                SELECT
+                    COALESCE(AVG(p.Price), 0) AS AverageProductPrice,
+                    AVG(CASE WHEN UPPER(LTRIM(RTRIM(p.[Type]))) = 'FOR SALE'
+                             THEN CAST(p.Price AS decimal(19, 4)) END) AS AverageSalePrice,
+                    AVG(CASE WHEN UPPER(LTRIM(RTRIM(p.[Type]))) = 'FOR RENT'
+                             THEN CAST(p.Price AS decimal(19, 4)) END) AS AverageMonthlyRent
+                FROM Product p
+                """;
+
             using (var connection = _context.CreateConnection())
             {
-                var result = connection.QueryFirstOrDefault<decimal>(query);
-                return result;
-            }   
+                return connection.QuerySingle<ResultListingPriceAveragesDto>(query);
+            }
         }
 
         public int CategoryCount()

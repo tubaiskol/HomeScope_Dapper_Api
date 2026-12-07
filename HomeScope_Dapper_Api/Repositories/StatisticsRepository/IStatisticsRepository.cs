@@ -12,7 +12,7 @@ namespace HomeScope_Dapper_Api.Repositories.StatisticsRepository
         int InactiveCategoryCount();
         int ApartmentCount();
         string GetEmployeeWithMostProducts();
-        decimal AverageProductPrice();
+        ResultListingPriceAveragesDto GetListingPriceAverages();
         string GetCityWithMostProducts();
         int CityWithMostProductsCount();
         string GetCategoryWithMostProducts();

@@ -48,7 +48,7 @@ namespace HomeScope_Dapper_Api.Controllers
         [HttpGet("average-product-price")]
         public IActionResult GetAverageProductPrice()
         {
-            return Ok(_statisticsRepository.AverageProductPrice());
+            return Ok(_statisticsRepository.GetListingPriceAverages().AverageProductPrice);
         }
 
         [HttpGet("city-with-most-products")]
@@ -99,6 +99,7 @@ namespace HomeScope_Dapper_Api.Controllers
         [HttpGet("summary")]
         public IActionResult GetDashboardSummary()
         {
+            var prices = _statisticsRepository.GetListingPriceAverages();
             var values = new ResultDashboardStatisticsDto
             {
                 ProductCount = _statisticsRepository.ProductCount(),
@@ -113,8 +114,9 @@ namespace HomeScope_Dapper_Api.Controllers
 
                 ApartmentCount = _statisticsRepository.ApartmentCount(),
 
-                AverageProductPrice =
-                    _statisticsRepository.AverageProductPrice(),
+                AverageProductPrice = prices.AverageProductPrice,
+                AverageSalePrice = prices.AverageSalePrice,
+                AverageMonthlyRent = prices.AverageMonthlyRent,
 
                 EmployeeWithMostProducts =
                     _statisticsRepository.GetEmployeeWithMostProducts(),

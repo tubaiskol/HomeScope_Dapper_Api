@@ -9,6 +9,8 @@
         public int ApartmentCount { get; set; }
 
         public decimal AverageProductPrice { get; set; }
+        public decimal? AverageSalePrice { get; set; }
+        public decimal? AverageMonthlyRent { get; set; }
 
         public string EmployeeWithMostProducts { get; set; }
         public string CityWithMostProducts { get; set; }
