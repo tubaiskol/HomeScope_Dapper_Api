@@ -17,18 +17,19 @@
                 }
                 <div class="table-responsive">
                     <table class="table align-middle"
-                           style="width: 100%; table-layout: fixed; min-width: 1350px;">
+                           style="width: 100%; table-layout: fixed; min-width: 1450px;">
                         <thead>
                             <tr>
                                 <th scope="col" style="width: 4%;">ID</th>
                                 <th scope="col" style="width: 8%;">Image</th>
-                                <th scope="col" style="width: 22%;">Property Title</th>
+                                <th scope="col" style="width: 20%;">Property Title</th>
                                 <th scope="col" style="width: 10%;">Category</th>
-                                <th scope="col" style="width: 11%;">Price</th>
+                                <th scope="col" style="width: 10%;">Price</th>
                                 <th scope="col" style="width: 7%;">City</th>
-                                <th scope="col" style="width: 9%;">District</th>
+                                <th scope="col" style="width: 8%;">District</th>
                                 <th scope="col" style="width: 8%;">Listing Type</th>
-                                <th scope="col" class="text-center" style="width: 21%;">
+                                <th scope="col" style="width: 7%;">Deal of the Day</th>
+                                <th scope="col" class="text-center" style="width: 18%;">
                                     Actions
                                 </th>
                             </tr>
@@ -37,7 +38,7 @@
                             @if (Model.Count == 0)
                             {
                                 <tr>
-                                    <td colspan="9" class="text-center text-muted py-4">
+                                    <td colspan="10" class="text-center text-muted py-4">
                                         No properties found.
                                     </td>
                                 </tr>
@@ -76,21 +77,34 @@
                                             </span>
                                         </td>
 
+                                        <td>
+                                            @if (product.dealOfTheDay)
+                                            {
+                                                <span class="badge bg-warning text-dark">Yes</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">No</span>
+                                            }
+                                        </td>
+
                                         <td class="text-center">
                                             <div class="d-inline-flex align-items-center gap-2 text-nowrap">
                                                 <a asp-controller="Product"
                                                    asp-action="UpdateProduct"
                                                    asp-route-productId="@product.productID"
+                                                   asp-route-returnTo="/Product/Index"
                                                    class="btn btn-sm btn-outline-primary">
                                                     Update
                                                 </a>
 
                                                 <form asp-controller="Product"
                                                       asp-action="DeleteProduct"
-                                                      asp-route-productId="@product.productID"
-                                                      method="post"
-                                                      class="d-inline">
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                         asp-route-productId="@product.productID"
+                                                         method="post"
+                                                         class="d-inline">
+                                                      <input type="hidden" name="returnTo" value="/Product/Index" />
+                                                      <button type="submit" class="btn btn-sm btn-outline-danger">
                                                         Delete
                                                     </button>
                                                 </form>

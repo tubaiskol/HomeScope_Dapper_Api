@@ -90,7 +90,7 @@
                                placeholder="/starter/assets/images/villa/villa-photo-5.jpg" />
                     </div>
 
-                    <div class="mb-4">
+                    <div class="mb-3">
                         <label asp-for="type" class="form-label">
                             Listing Type
                         </label>
@@ -101,6 +101,11 @@
                             <option value="For Sale">For Sale</option>
                             <option value="For Rent">For Rent</option>
                         </select>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="dealOfTheDay" class="form-check-input" />
+                        <label asp-for="dealOfTheDay" class="form-check-label">Deal of the day</label>
                     </div>
 
                     <button type="submit" class="btn btn-primary me-2">

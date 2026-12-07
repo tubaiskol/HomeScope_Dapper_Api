@@ -53,8 +53,69 @@ namespace HomeScope_Dapper_UI.Controllers
             return View(createProductDto);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> UpdateProduct(int productId, string? returnTo)
+        {
+            var httpClient = _httpClientFactory.CreateClient();
+            var response = await httpClient.GetAsync($"https://localhost:44311/api/Products/{productId}");
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+
+            response.EnsureSuccessStatusCode();
+            var jsonData = await response.Content.ReadAsStringAsync();
+            var product = JsonSerializer.Deserialize<ResultProductDto>(jsonData, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            }) ?? throw new InvalidOperationException("The products API returned an empty response.");
+
+            var updateProductDto = new UpdateProductDto
+            {
+                productID = product.productID,
+                categoryId = product.categoryId,
+                title = product.title,
+                price = product.price,
+                city = product.city,
+                district = product.district,
+                coverImage = product.coverImage,
+                address = product.address,
+                type = product.type,
+                dealOfTheDay = product.dealOfTheDay
+            };
+
+            await LoadCategoriesAsync();
+            ViewBag.ReturnTo = Url.IsLocalUrl(returnTo) ? returnTo : Url.Action(nameof(Index));
+            return View(updateProductDto);
+        }
+
         [HttpPost]
-        public async Task<IActionResult> DeleteProduct(int productId)
+        public async Task<IActionResult> UpdateProduct(UpdateProductDto updateProductDto, string? returnTo)
+        {
+            var httpClient = _httpClientFactory.CreateClient();
+            var json = JsonSerializer.Serialize(updateProductDto);
+            using var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PutAsync($"https://localhost:44311/api/Products/{updateProductDto.productID}", content);
+
+            if (response.IsSuccessStatusCode)
+            {
+                TempData["ProductMessage"] = "Property updated successfully.";
+                return Url.IsLocalUrl(returnTo) ? LocalRedirect(returnTo!) : RedirectToAction(nameof(Index));
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+
+            ModelState.AddModelError(string.Empty, $"The property could not be updated. The API returned {(int)response.StatusCode} ({response.ReasonPhrase}).");
+            await LoadCategoriesAsync();
+            ViewBag.ReturnTo = Url.IsLocalUrl(returnTo) ? returnTo : Url.Action(nameof(Index));
+            return View(updateProductDto);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteProduct(int productId, string? returnTo)
         {
             var httpClient = _httpClientFactory.CreateClient();
             var response = await httpClient.DeleteAsync($"https://localhost:44311/api/Products/{productId}");
@@ -68,7 +129,7 @@ namespace HomeScope_Dapper_UI.Controllers
                 TempData["ProductMessage"] = $"The property could not be deleted. The API returned {(int)response.StatusCode} ({response.ReasonPhrase}).";
             }
 
-            return RedirectToAction(nameof(Index));
+            return Url.IsLocalUrl(returnTo) ? LocalRedirect(returnTo!) : RedirectToAction(nameof(Index));
         }
 
         private async Task LoadCategoriesAsync()

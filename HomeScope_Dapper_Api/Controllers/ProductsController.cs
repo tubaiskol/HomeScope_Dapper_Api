@@ -48,6 +48,18 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(product);
         }
 
+        [HttpPut("{productId:int}")]
+        public async Task<IActionResult> UpdateProduct(int productId, UpdateProductDto updateProductDto)
+        {
+            var updated = await _productRepository.UpdateProductAsync(productId, updateProductDto);
+            if (!updated)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
+        }
+
         [HttpDelete("{productId:int}")]
         public async Task<IActionResult> DeleteProduct(int productId)
         {

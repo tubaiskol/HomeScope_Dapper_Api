@@ -10,5 +10,6 @@
         public int categoryId { get; set; }     
         public string coverImage { get; set; }
         public string type { get; set; }
+        public bool dealOfTheDay { get; set; }
     }
 }

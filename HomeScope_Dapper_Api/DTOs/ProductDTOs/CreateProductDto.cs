@@ -10,5 +10,6 @@ namespace HomeScope_Dapper_Api.DTOs.ProductDTOs
         public int CategoryId { get; set; }
         public string CoverImage { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
+        public bool DealOfTheDay { get; set; }
     }
 }

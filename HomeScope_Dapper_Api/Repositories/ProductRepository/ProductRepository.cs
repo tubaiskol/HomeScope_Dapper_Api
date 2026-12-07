@@ -26,7 +26,7 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
 
         public async Task<List<ResultProductWithCategoryDto?>> GetAllProductsWithCategoryAsync()
         {
-            string query = "SELECT p.ProductID, p.Title, p.Price,p.Address, p.City, p.District, c.CategoryName, p.Type, p.CoverImage  FROM Product p INNER JOIN Category c ON p.ProductCategory = c.CategoryID";
+            string query = "SELECT p.ProductID, p.Title, p.Price, p.Address, p.City, p.District, c.CategoryName, p.Type, p.CoverImage, p.DealOfTheDay FROM Product p INNER JOIN Category c ON p.ProductCategory = c.CategoryID";
             var parameters = new DynamicParameters();
             using (var connection = _context.CreateConnection())
             {
@@ -37,7 +37,7 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
 
         public async Task<ResultProductDto?> GetProductByIdAsync(int productId)
         {
-            string query = "SELECT * FROM Product WHERE ProductID = @productId";
+            string query = "SELECT ProductID, ProductCategory AS CategoryId, Title, Price, City, District, CoverImage, Address, Type, DealOfTheDay FROM Product WHERE ProductID = @productId";
             var parameter = new DynamicParameters();
             parameter.Add(@"productId", productId);
             using (var connection = _context.CreateConnection())
@@ -49,10 +49,30 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
 
         public async Task CreateProductAsync(CreateProductDto createProductDto)
         {
-            const string query = "INSERT INTO Product (Title, Price, City, District, Address, ProductCategory, CoverImage, Type) VALUES (@Title, @Price, @City, @District, @Address, @CategoryId, @CoverImage, @Type)";
+            const string query = "INSERT INTO Product (Title, Price, City, District, Address, ProductCategory, CoverImage, Type, DealOfTheDay) VALUES (@Title, @Price, @City, @District, @Address, @CategoryId, @CoverImage, @Type, @DealOfTheDay)";
             using (var connection = _context.CreateConnection())
             {
                 await connection.ExecuteAsync(query, createProductDto);
+            }
+        }
+
+        public async Task<bool> UpdateProductAsync(int productId, UpdateProductDto updateProductDto)
+        {
+            const string query = "UPDATE Product SET Title = @Title, Price = @Price, City = @City, District = @District, Address = @Address, ProductCategory = @CategoryId, CoverImage = @CoverImage, Type = @Type, DealOfTheDay = @DealOfTheDay WHERE ProductID = @ProductID; SELECT CASE WHEN EXISTS (SELECT 1 FROM Product WHERE ProductID = @ProductID) THEN 1 ELSE 0 END";
+            var parameters = new DynamicParameters();
+            parameters.Add("Title", updateProductDto.Title);
+            parameters.Add("Price", updateProductDto.Price);
+            parameters.Add("City", updateProductDto.City);
+            parameters.Add("District", updateProductDto.District);
+            parameters.Add("Address", updateProductDto.Address);
+            parameters.Add("CategoryId", updateProductDto.CategoryId);
+            parameters.Add("CoverImage", updateProductDto.CoverImage);
+            parameters.Add("Type", updateProductDto.Type);
+            parameters.Add("DealOfTheDay", updateProductDto.DealOfTheDay);
+            parameters.Add(@"productId", productId);
+            using (var connection = _context.CreateConnection())
+            {
+                return await connection.QuerySingleAsync<bool>(query, parameters);
             }
         }
 
