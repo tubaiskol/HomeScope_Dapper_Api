@@ -49,7 +49,7 @@ namespace HomeScope_Dapper_Api.Controllers
         public async Task<IActionResult> GetCategoryById(int categoryId)
         {
             var category = await _categoryRepository.GetCategoryByIdAsync(categoryId);
-            return Ok(category);
+            return category is null ? NotFound() : Ok(category);
         }
     }
 }

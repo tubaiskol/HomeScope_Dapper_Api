@@ -13,7 +13,7 @@ namespace HomeScope_Dapper_Api.Repositories.ServiceRepository
             _context = context;
         }
 
-        public async void CreateService(CreateServiceDto serviceDto)
+        public async Task CreateService(CreateServiceDto serviceDto)
         {
             string query = "insert into Service (ServiceName, ServiceStatus) values (@ServiceName, @ServiceStatus)";
             var parameters = new DynamicParameters();
@@ -25,7 +25,7 @@ namespace HomeScope_Dapper_Api.Repositories.ServiceRepository
             }
         }
 
-        public async void DeleteService(int serviceId)
+        public async Task DeleteService(int serviceId)
         {
             string query = "DELETE FROM Service WHERE ServiceID = @serviceId";
             var parameters = new DynamicParameters();
@@ -58,7 +58,7 @@ namespace HomeScope_Dapper_Api.Repositories.ServiceRepository
             }
         }
 
-        public async void UpdateService(int serviceId, UpdateServiceDto updateServiceDto)
+        public async Task UpdateService(int serviceId, UpdateServiceDto updateServiceDto)
         {
             string query = "UPDATE Service SET ServiceName = @ServiceName, ServiceStatus = @ServiceStatus WHERE ServiceID = @ServiceID";
             var parameters = new DynamicParameters();

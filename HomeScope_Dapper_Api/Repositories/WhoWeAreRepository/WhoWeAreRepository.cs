@@ -12,7 +12,7 @@ namespace HomeScope_Dapper_Api.Repositories.WhoWeAreRepository
             _context = context;
         }
 
-        public async void CreateWhoWeAre(CreateWhoWeAreDto whoWeAreDto)
+        public async Task CreateWhoWeAre(CreateWhoWeAreDto whoWeAreDto)
         {
             string query = "insert into WhoWeAre (Title, Subtitle, Description1, Description2) values (@Title, @Subtitle, @Description1, @Description2)";
             var parameters = new DynamicParameters();
@@ -26,7 +26,7 @@ namespace HomeScope_Dapper_Api.Repositories.WhoWeAreRepository
             }
         }
 
-        public async void DeleteWhoWeAre(int whoWeAreDetailId)
+        public async Task DeleteWhoWeAre(int whoWeAreDetailId)
         {
             string query = "DELETE FROM WhoWeAre WHERE WhoWeAreDetailId = @whoWeAreDetailId";
             var parameters = new DynamicParameters();
@@ -59,7 +59,7 @@ namespace HomeScope_Dapper_Api.Repositories.WhoWeAreRepository
             }
         }
 
-        public async void UpdateWhoWeAre(int whoWeAreId, UpdateWhoWeAreDto updateWhoWeAreDto)
+        public async Task UpdateWhoWeAre(int whoWeAreId, UpdateWhoWeAreDto updateWhoWeAreDto)
         {
             string query = "UPDATE WhoWeAre SET Title = @Title, Subtitle = @subtitle, Description1 = @description1, Description2 = @description2 WHERE WhoWeAreDetailId = @whoWeAreDetailId";
             var parameters = new DynamicParameters();

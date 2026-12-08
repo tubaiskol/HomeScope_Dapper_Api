@@ -47,7 +47,7 @@ namespace HomeScope_Dapper_Api.Controllers
         public async Task<IActionResult> GetPopularLocationById(int locationId)
         {
             var popularLocation = await _popularLocationRepository.GetPopularLocationByIdAsync(locationId);
-            return Ok(popularLocation);
+            return popularLocation is null ? NotFound() : Ok(popularLocation);
         }
     }
 }

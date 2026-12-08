@@ -25,21 +25,21 @@ namespace HomeScope_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateService(CreateServiceDto createServiceDto)
         {
-            _serviceRepository.CreateService(createServiceDto);
+            await _serviceRepository.CreateService(createServiceDto);
             return Ok("Service created successfully.");
         }
 
         [HttpDelete("{serviceId:int}")]
         public async Task<IActionResult> DeleteServiceById(int serviceId)
         {
-            _serviceRepository.DeleteService(serviceId);
+            await _serviceRepository.DeleteService(serviceId);
             return Ok("Service deleted successfully.");
         }
 
         [HttpPut("{serviceId:int}")]
         public async Task<IActionResult> UpdateService(int serviceId, UpdateServiceDto updateServiceDto)
         {
-            _serviceRepository.UpdateService(serviceId, updateServiceDto);
+            await _serviceRepository.UpdateService(serviceId, updateServiceDto);
             return Ok("Service updated successfully.");
         }
 
@@ -47,7 +47,7 @@ namespace HomeScope_Dapper_Api.Controllers
         public async Task<IActionResult> GetServiceById(int serviceId)
         {
             var service = await _serviceRepository.GetServiceByIdAsync(serviceId);
-            return Ok(service);
+            return service is null ? NotFound() : Ok(service);
         }
     }
 }

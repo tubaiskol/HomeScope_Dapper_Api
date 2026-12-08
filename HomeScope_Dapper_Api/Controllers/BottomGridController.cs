@@ -49,7 +49,7 @@ namespace HomeScope_Dapper_Api.Controllers
         public async Task<IActionResult> GetBottomGridById(int bottomGridId)
         {
             var bottomGrid = await _bottomGridRepository.GetBottomGridByIdAsync(bottomGridId);
-            return Ok(bottomGrid);
+            return bottomGrid is null ? NotFound() : Ok(bottomGrid);
         }
     }
 }

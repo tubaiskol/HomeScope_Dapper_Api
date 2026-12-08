@@ -26,21 +26,21 @@ namespace HomeScope_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateWhoWeAre(CreateWhoWeAreDto whoWeAreDto)
         {
-            _whoWeAreRepository.CreateWhoWeAre(whoWeAreDto);
+            await _whoWeAreRepository.CreateWhoWeAre(whoWeAreDto);
             return Ok("WhoWeAre created successfully.");
         }
 
         [HttpDelete("{whoWeAreDetailId:int}")]
         public async Task<IActionResult> DeleteWhoWeAreById(int whoWeAreDetailId)
         {
-            _whoWeAreRepository.DeleteWhoWeAre(whoWeAreDetailId);
+            await _whoWeAreRepository.DeleteWhoWeAre(whoWeAreDetailId);
             return Ok("WhoWeAre deleted successfully.");
         }
 
         [HttpPut("{whoWeAreDetailId:int}")]
         public async Task<IActionResult> UpdateWhoWeAre(int whoWeAreDetailId, UpdateWhoWeAreDto updateWhoWeAreDto)
         {
-            _whoWeAreRepository.UpdateWhoWeAre(whoWeAreDetailId, updateWhoWeAreDto);
+            await _whoWeAreRepository.UpdateWhoWeAre(whoWeAreDetailId, updateWhoWeAreDto);
             return Ok("WhoWeAre updated successfully.");
         }
 
@@ -48,7 +48,7 @@ namespace HomeScope_Dapper_Api.Controllers
         public async Task<IActionResult> GetWhoWeAreById(int whoWeAreDetailId)
         {
             var whoWeAre = await _whoWeAreRepository.GetWhoWeAreByIdAsync(whoWeAreDetailId);
-            return Ok(whoWeAre);
+            return whoWeAre is null ? NotFound() : Ok(whoWeAre);
         }
     }
 }

@@ -6,7 +6,7 @@ namespace HomeScope_Dapper_Api.Repositories.EmployeeRepository
     public interface IEmployeeRepository
     {
         Task<List<ResultEmployeeDto>> GetAllEmployeesAsync();
-        void CreateEmployee(CreateEmployeeDto employeeDto);
+        Task CreateEmployee(CreateEmployeeDto employeeDto);
 
         Task DeleteEmployee(int employeeId);
         Task UpdateEmployee(int employeeId, UpdateEmployeeDto updateEmployeeDto);

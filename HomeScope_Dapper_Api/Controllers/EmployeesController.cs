@@ -27,7 +27,7 @@ namespace HomeScope_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateEmployee(CreateEmployeeDto employeeDto)
         {
-            _employeeRepository.CreateEmployee(employeeDto);
+            await _employeeRepository.CreateEmployee(employeeDto);
             return Ok("Employee created successfully.");
         }
 
@@ -50,7 +50,7 @@ namespace HomeScope_Dapper_Api.Controllers
         public async Task<IActionResult> GetEmployeeById(int employeeId)
         {
             var employee = await _employeeRepository.GetEmployeeByIdAsync(employeeId);
-            return Ok(employee);
+            return employee is null ? NotFound() : Ok(employee);
         }
     }
 }

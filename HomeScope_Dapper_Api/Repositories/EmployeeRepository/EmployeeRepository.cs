@@ -13,7 +13,7 @@ namespace HomeScope_Dapper_Api.Repositories.EmployeeRepository
             _context = context;
         }
  
-        public async void CreateEmployee(CreateEmployeeDto employeeDto)
+        public async Task CreateEmployee(CreateEmployeeDto employeeDto)
         {
             string query = "insert into Employee (Name, Title, Mail, PhoneNumber, ImageUrl, Status) values (@name, @title, @mail, @phoneNumber, @imageUrl, @status)";
             var parameters = new DynamicParameters();
