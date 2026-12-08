@@ -1,32 +1,36 @@
 ﻿using HomeScope_Dapper_UI.DTOs.StatisticsDTOs;
+using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
-    public class StatisticsController : Controller
+    public class StatisticsController(AdminApiClient apiClient) : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-        public StatisticsController(IHttpClientFactory httpClientFactory)
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            _httpClientFactory = httpClientFactory;
-        }
-        public async Task<IActionResult> Index()
-        {
-            var httpClient = _httpClientFactory.CreateClient();
-            //Cart data
-            var response = await httpClient.GetFromJsonAsync<ResultDashboardStatisticsDto>("https://localhost:44311/api/Statistics/summary");
-            if (response is null)
+            var summary = await apiClient.GetResultAsync<ResultDashboardStatisticsDto>("Statistics/summary", cancellationToken);
+            if (summary.Value is not { } statistics)
             {
-                throw new InvalidOperationException("Dashboard data could not be retrieved.");
+                return View("AdminRequestError", summary.ErrorMessage);
             }
 
-            //category chart data
-            response.CategoryStatistics = await httpClient.GetFromJsonAsync<List<ResultCategoryStatisticsDto>>("https://localhost:44311/api/Statistics/product-count-by-category")?? new List<ResultCategoryStatisticsDto>();
+            var categories = await apiClient.GetResultAsync<List<ResultCategoryStatisticsDto>>(
+                "Statistics/product-count-by-category", cancellationToken);
+            if (categories.Value is null)
+            {
+                return View("AdminRequestError", categories.ErrorMessage);
+            }
 
-            //listing type chart data
-            response.ListingTypeStatistics = await httpClient.GetFromJsonAsync<List<ResultListingTypeStatisticsDto>>("https://localhost:44311/api/Statistics/product-count-by-type")?? new List<ResultListingTypeStatisticsDto>();
+            var listingTypes = await apiClient.GetResultAsync<List<ResultListingTypeStatisticsDto>>(
+                "Statistics/product-count-by-type", cancellationToken);
+            if (listingTypes.Value is null)
+            {
+                return View("AdminRequestError", listingTypes.ErrorMessage);
+            }
 
-            return View(response);
+            statistics.CategoryStatistics = categories.Value;
+            statistics.ListingTypeStatistics = listingTypes.Value;
+            return View(statistics);
         }
     }
 }

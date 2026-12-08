@@ -5,8 +5,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpClient();
+var adminApiBaseUrl = builder.Configuration["AdminApi:BaseUrl"]
+    ?? throw new InvalidOperationException("Configure AdminApi:BaseUrl.");
 builder.Services.AddHttpClient<AdminApiClient>(client =>
-    client.BaseAddress = new Uri("https://localhost:44311/api/"));
+    client.BaseAddress = new Uri(adminApiBaseUrl.TrimEnd('/') + "/", UriKind.Absolute));
 
 var app = builder.Build();
 

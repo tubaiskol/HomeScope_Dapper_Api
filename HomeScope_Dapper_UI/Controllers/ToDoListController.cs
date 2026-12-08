@@ -27,7 +27,7 @@ namespace HomeScope_Dapper_UI.Controllers
             }
 
             var saved = await apiClient.SendAsync(HttpMethod.Post, Endpoint, cancellationToken, new { description, status = false });
-            return RedirectWithFeedback(saved, "Task added.", "The task could not be added.");
+            return RedirectWithFeedback(saved, "Task added.");
         }
 
         [HttpPost]
@@ -40,7 +40,7 @@ namespace HomeScope_Dapper_UI.Controllers
             }
 
             var saved = await apiClient.SendAsync(HttpMethod.Patch, $"{Endpoint}/{id}", cancellationToken, new { description });
-            return RedirectWithFeedback(saved, "Task updated.", "The task could not be updated.");
+            return RedirectWithFeedback(saved, "Task updated.");
         }
 
         [HttpPost]
@@ -53,14 +53,14 @@ namespace HomeScope_Dapper_UI.Controllers
             }
 
             var saved = await apiClient.SendAsync(HttpMethod.Patch, $"{Endpoint}/{id}", cancellationToken, new { status = status.Value });
-            return RedirectWithFeedback(saved, "Task status updated.", "The task status could not be updated.");
+            return RedirectWithFeedback(saved, "Task status updated.");
         }
 
         [HttpPost]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
             var deleted = await apiClient.SendAsync(HttpMethod.Delete, $"{Endpoint}/{id}", cancellationToken);
-            return RedirectWithFeedback(deleted, "Task deleted.", "The task could not be deleted.");
+            return RedirectWithFeedback(deleted, "Task deleted.");
         }
 
         private IActionResult InvalidDescription()
@@ -69,9 +69,9 @@ namespace HomeScope_Dapper_UI.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private IActionResult RedirectWithFeedback(bool succeeded, string successMessage, string errorMessage)
+        private IActionResult RedirectWithFeedback(AdminApiResult result, string successMessage)
         {
-            TempData[succeeded ? "TaskSuccess" : "TaskError"] = succeeded ? successMessage : errorMessage;
+            TempData[result.IsSuccess ? "TaskSuccess" : "TaskError"] = result.IsSuccess ? successMessage : result.Feedback;
             return RedirectToAction(nameof(Index));
         }
     }
