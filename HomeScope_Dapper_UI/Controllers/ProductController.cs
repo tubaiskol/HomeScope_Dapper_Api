@@ -1,154 +1,125 @@
-﻿using HomeScope_Dapper_UI.DTOs.CategoryDTOs;
+﻿using System.Net;
+using HomeScope_Dapper_UI.DTOs.CategoryDTOs;
 using HomeScope_Dapper_UI.DTOs.ProductDTOs;
+using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using System.Text.Json;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
-    public class ProductController : Controller
+    [AutoValidateAntiforgeryToken]
+    public class ProductController(AdminApiClient apiClient) : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-        public ProductController(IHttpClientFactory httpClientFactory)
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            _httpClientFactory = httpClientFactory;
+            var result = await apiClient.GetResultAsync<List<ResultProductDto>>("Products/with-category", cancellationToken);
+            return result.Value is null ? View("AdminRequestError", result.ErrorMessage) : View(result.Value);
         }
 
-        public async Task<IActionResult> Index()
+        [HttpGet]
+        public async Task<IActionResult> CreateProduct(CancellationToken cancellationToken)
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.GetAsync("https://localhost:44311/api/Products/with-category");
-            if (response.IsSuccessStatusCode)
+            await LoadCategoriesAsync(cancellationToken);
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateProduct(CreateProductDto model, CancellationToken cancellationToken)
+        {
+            if (ModelState.IsValid)
             {
-                var jsonData = await response.Content.ReadAsStringAsync();
-                var products = JsonSerializer.Deserialize<List<ResultProductDto>>(jsonData, new JsonSerializerOptions
+                var result = await apiClient.SendAsync(HttpMethod.Post, "Products", cancellationToken, model);
+                if (result.IsSuccess)
                 {
-                    PropertyNameCaseInsensitive = true
-                });
-                return View(products);
+                    return RedirectToAction(nameof(Index));
+                }
 
-            }
-            return View();
-        }
-        [HttpGet]
-        public async Task<IActionResult> CreateProduct()
-        {
-            await LoadCategoriesAsync();
-            return View();
-        }
-        [HttpPost]
-        public async Task<IActionResult> CreateProduct(CreateProductDto createProductDto)
-        {
-            var httpClient = _httpClientFactory.CreateClient();
-            var json = JsonSerializer.Serialize(createProductDto);
-            StringContent content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            var response = await httpClient.PostAsync("https://localhost:44311/api/Products", content);
-            if (response.IsSuccessStatusCode)
-            {
-                return RedirectToAction("Index");
+                result.AddErrorsTo(ModelState);
             }
 
-            ModelState.AddModelError(string.Empty, $"The property could not be created. The API returned {(int)response.StatusCode} ({response.ReasonPhrase}).");
-            await LoadCategoriesAsync();
-            return View(createProductDto);
+            await LoadCategoriesAsync(cancellationToken, model.CategoryId);
+            return View(model);
         }
 
         [HttpGet]
-        public async Task<IActionResult> UpdateProduct(int productId, string? returnTo)
+        public async Task<IActionResult> UpdateProduct(int productId, string? returnTo, CancellationToken cancellationToken)
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.GetAsync($"https://localhost:44311/api/Products/{productId}");
-            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            var result = await apiClient.GetResultAsync<UpdateProductDto>($"Products/{productId}", cancellationToken);
+            if (result.StatusCode == HttpStatusCode.NotFound)
             {
                 return NotFound();
             }
 
-            response.EnsureSuccessStatusCode();
-            var jsonData = await response.Content.ReadAsStringAsync();
-            var product = JsonSerializer.Deserialize<ResultProductDto>(jsonData, new JsonSerializerOptions
+            if (result.Value is not { } product)
             {
-                PropertyNameCaseInsensitive = true
-            }) ?? throw new InvalidOperationException("The products API returned an empty response.");
+                return View("AdminRequestError", result.ErrorMessage);
+            }
 
-            var updateProductDto = new UpdateProductDto
-            {
-                productID = product.productID,
-                categoryId = product.categoryId,
-                title = product.title,
-                price = product.price,
-                city = product.city,
-                district = product.district,
-                coverImage = product.coverImage,
-                address = product.address,
-                type = product.type,
-                dealOfTheDay = product.dealOfTheDay
-            };
-
-            await LoadCategoriesAsync();
+            await LoadCategoriesAsync(cancellationToken, product.CategoryId);
             ViewBag.ReturnTo = Url.IsLocalUrl(returnTo) ? returnTo : Url.Action(nameof(Index));
-            return View(updateProductDto);
+            return View(product);
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateProduct(UpdateProductDto updateProductDto, string? returnTo)
+        public async Task<IActionResult> UpdateProduct(UpdateProductDto model, string? returnTo, CancellationToken cancellationToken)
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var json = JsonSerializer.Serialize(updateProductDto);
-            using var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            var response = await httpClient.PutAsync($"https://localhost:44311/api/Products/{updateProductDto.productID}", content);
-
-            if (response.IsSuccessStatusCode)
+            if (ModelState.IsValid)
             {
-                TempData["ProductMessage"] = "Property updated successfully.";
-                return Url.IsLocalUrl(returnTo) ? LocalRedirect(returnTo!) : RedirectToAction(nameof(Index));
+                var result = await apiClient.SendAsync(HttpMethod.Put, $"Products/{model.ProductId}", cancellationToken, model);
+                if (result.IsSuccess)
+                {
+                    TempData["ProductMessage"] = "Property updated successfully.";
+                    return Url.IsLocalUrl(returnTo) ? LocalRedirect(returnTo!) : RedirectToAction(nameof(Index));
+                }
+
+                if (result.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                result.AddErrorsTo(ModelState);
             }
 
-            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-            {
-                return NotFound();
-            }
-
-            ModelState.AddModelError(string.Empty, $"The property could not be updated. The API returned {(int)response.StatusCode} ({response.ReasonPhrase}).");
-            await LoadCategoriesAsync();
+            await LoadCategoriesAsync(cancellationToken, model.CategoryId);
             ViewBag.ReturnTo = Url.IsLocalUrl(returnTo) ? returnTo : Url.Action(nameof(Index));
-            return View(updateProductDto);
+            return View(model);
         }
 
         [HttpPost]
-        public async Task<IActionResult> DeleteProduct(int productId, string? returnTo)
+        public async Task<IActionResult> DeleteProduct(int productId, string? returnTo, CancellationToken cancellationToken)
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.DeleteAsync($"https://localhost:44311/api/Products/{productId}");
-
-            if (response.IsSuccessStatusCode)
+            var result = await apiClient.SendAsync(HttpMethod.Delete, $"Products/{productId}", cancellationToken);
+            if (result.IsSuccess)
             {
                 TempData["ProductMessage"] = "Property deleted successfully.";
             }
             else
             {
-                TempData["ProductMessage"] = $"The property could not be deleted. The API returned {(int)response.StatusCode} ({response.ReasonPhrase}).";
+                TempData["AdminDeleteError"] = result.Feedback;
             }
 
             return Url.IsLocalUrl(returnTo) ? LocalRedirect(returnTo!) : RedirectToAction(nameof(Index));
         }
 
-        private async Task LoadCategoriesAsync()
+        private async Task LoadCategoriesAsync(CancellationToken cancellationToken, int selectedCategoryId = 0)
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.GetAsync("https://localhost:44311/api/Categories");
-            response.EnsureSuccessStatusCode();
-
-            var jsonData = await response.Content.ReadAsStringAsync();
-            var categories = JsonSerializer.Deserialize<List<ResultCategoryDto>>(jsonData, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            }) ?? throw new InvalidOperationException("The categories API returned an empty response.");
-
-            ViewBag.categories = categories.Select(category => new SelectListItem
+            var result = await apiClient.GetResultAsync<List<ResultCategoryDto>>("Categories", cancellationToken);
+            var options = result.Value?.Select(category => new SelectListItem
             {
                 Text = category.CategoryName,
                 Value = category.CategoryId.ToString()
-            }).ToList();
+            }).ToList() ?? [];
+
+            if (!result.IsSuccess)
+            {
+                ModelState.AddModelError(string.Empty, $"Unable to load categories. {result.ErrorMessage}");
+                if (selectedCategoryId > 0)
+                {
+                    options.Add(new SelectListItem($"Category #{selectedCategoryId}", selectedCategoryId.ToString()));
+                }
+            }
+
+            ViewBag.categories = options;
         }
     }
 }

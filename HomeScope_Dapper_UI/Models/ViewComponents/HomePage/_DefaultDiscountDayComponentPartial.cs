@@ -25,7 +25,7 @@ namespace HomeScope_Dapper_UI.Models.ViewComponents.HomePage
                 PropertyNameCaseInsensitive = true
             }) ?? throw new InvalidOperationException("The products API returned an empty response.");
 
-            return View(products.Where(product => product.dealOfTheDay).ToList());
+            return View(products.Where(product => product.DealOfTheDay).ToList());
         }
     }
 }

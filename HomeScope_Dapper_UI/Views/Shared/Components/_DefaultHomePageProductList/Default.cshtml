@@ -13,15 +13,15 @@
                         <a href="property-single.html">
                             <div class="box16">
                                 <div class="rentext-listing-category">
-                                    <span>@item.type</span><span>@item.categoryName</span>
-                                    @if (item.dealOfTheDay)
+                                    <span>@item.Type</span><span>@item.CategoryName</span>
+                                    @if (item.DealOfTheDay)
                                     {
                                         <span class="badge bg-warning text-dark">Deal of the day</span>
                                     }
                                 </div>
                                 <img class="img-fluid"
-                                     src="@item.coverImage"
-                                     alt="@item.title"
+                                     src="@item.CoverImage"
+                                     alt="@item.Title"
                                      decoding="async"
                                      style="
                                 display: block;
@@ -31,8 +31,8 @@
                                 object-position: center;
                                 ">
                                 <div class="box-content">
-                                    <h3 class="title">$ @item.price</h3>
-                                    <span class="post"> @item.address @item.district, @item.city</span>
+                                    <h3 class="title">$ @item.Price</h3>
+                                    <span class="post"> @item.Address @item.District, @item.City</span>
                                 </div>
                             </div>
                         </a>

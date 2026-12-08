@@ -16,6 +16,7 @@
                 {
                     <div class="alert alert-info" role="alert">@productMessage</div>
                 }
+                <partial name="_AdminDeleteFeedback" />
                 <div class="table-responsive">
                     <table class="table align-middle"
                            style="width: 100%; table-layout: fixed; min-width: 1500px;">
@@ -54,33 +55,33 @@
                                         <th scope="row">@count</th>
 
                                         <td>
-                                            <img src="@product.coverImage"
-                                                 alt="@product.title"
+                                            <img src="@product.CoverImage"
+                                                 alt="@product.Title"
                                                  loading="lazy"
                                                  class="rounded"
                                                  style="width: 90px; height: 65px; object-fit: cover;" />
                                         </td>
 
-                                        <td>@product.title</td>
+                                        <td>@product.Title</td>
 
-                                        <td>@product.categoryName</td>
+                                        <td>@product.CategoryName</td>
 
                                         <td class="text-nowrap">
-                                            @product.price.ToString("N2")
+                                            @product.Price.ToString("N2")
                                         </td>
 
-                                        <td>@product.city</td>
+                                        <td>@product.City</td>
 
-                                        <td>@product.district</td>
+                                        <td>@product.District</td>
 
                                         <td class="text-nowrap">
-                                            <span class="badge @(product.type?.Trim() == "For Rent" ? "bg-info text-dark" : "bg-primary")">
-                                                @product.type
+                                            <span class="badge @(product.Type?.Trim() == "For Rent" ? "bg-info text-dark" : "bg-primary")">
+                                                @product.Type
                                             </span>
                                         </td>
 
                                         <td class="text-nowrap">
-                                            @if (product.advertDate is DateTime advertDate)
+                                            @if (product.AdvertDate is DateTime advertDate)
                                             {
                                                 <time datetime="@(advertDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))">@advertDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)</time>
                                             }
@@ -91,7 +92,7 @@
                                         </td>
 
                                         <td>
-                                            @if (product.dealOfTheDay)
+                                            @if (product.DealOfTheDay)
                                             {
                                                 <span class="badge bg-warning text-dark">Yes</span>
                                             }
@@ -105,7 +106,7 @@
                                             <div class="d-inline-flex align-items-center gap-2 text-nowrap">
                                                 <a asp-controller="Product"
                                                    asp-action="UpdateProduct"
-                                                   asp-route-productId="@product.productID"
+                                                   asp-route-productId="@product.ProductId"
                                                    asp-route-returnTo="/Product/Index"
                                                    class="btn btn-sm btn-outline-primary">
                                                     Update
@@ -113,23 +114,17 @@
 
                                                 <form asp-controller="Product"
                                                       asp-action="DeleteProduct"
-                                                         asp-route-productId="@product.productID"
+                                                         asp-route-productId="@product.ProductId"
                                                          method="post"
                                                          class="d-inline">
                                                       <input type="hidden" name="returnTo" value="/Product/Index" />
-                                                      <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                      <button type="button" class="btn btn-sm btn-outline-danger"
+                                                              data-confirm-delete="This property will be deleted.">
                                                         Delete
                                                     </button>
                                                 </form>
 
-                                                <a asp-controller="Product"
-                                                   asp-action="Detail"
-                                                   asp-route-productId="@product.productID"
-                                                   target="_blank"
-                                                   rel="noopener noreferrer"
-                                                   class="btn btn-sm btn-warning text-dark">
-                                                    View on Site
-                                                </a>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>View on Site</button>
                                             </div>
                                         </td>
                                     </tr>

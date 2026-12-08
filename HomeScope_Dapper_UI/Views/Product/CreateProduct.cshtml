@@ -14,36 +14,36 @@
                 <form method="post"
                       asp-controller="Product"
                       asp-action="CreateProduct">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div asp-validation-summary="All" class="text-danger"></div>
 
                     <div class="mb-3">
-                        <label asp-for="title" class="form-label">
+                        <label asp-for="Title" class="form-label">
                             Property Title
                         </label>
-                        <input asp-for="title"
+                        <input asp-for="Title"
                                class="form-control"
                                placeholder="Enter property title"
                                required />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="price" class="form-label">
+                        <label asp-for="Price" class="form-label">
                             Price
                         </label>
-                        <input asp-for="price"
+                        <input asp-for="Price"
                                type="number"
-                               min="0"
+                               min="0.01"
                                step="0.01"
                                class="form-control"
                                required />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="categoryId" class="form-label">
+                        <label asp-for="CategoryId" class="form-label">
                             Category
                         </label>
 
-                        <select asp-for="categoryId"
+                        <select asp-for="CategoryId"
                                 asp-items="ViewBag.categories"
                                 class="form-select"
                                 required>
@@ -52,49 +52,49 @@
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="city" class="form-label">
+                        <label asp-for="City" class="form-label">
                             City
                         </label>
-                        <input asp-for="city"
+                        <input asp-for="City"
                                class="form-control"
                                placeholder="Enter city"
                                required />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="district" class="form-label">
+                        <label asp-for="District" class="form-label">
                             District
                         </label>
-                        <input asp-for="district"
+                        <input asp-for="District"
                                class="form-control"
                                placeholder="Enter district"
                                required />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="address" class="form-label">
+                        <label asp-for="Address" class="form-label">
                             Address
                         </label>
-                        <input asp-for="address"
+                        <input asp-for="Address"
                                class="form-control"
                                placeholder="Enter property address"
                                required />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="coverImage" class="form-label">
+                        <label asp-for="CoverImage" class="form-label">
                             Cover Image Path
                         </label>
-                        <input asp-for="coverImage"
+                        <input asp-for="CoverImage"
                                class="form-control"
                                placeholder="/starter/assets/images/villa/villa-photo-5.jpg" />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="type" class="form-label">
+                        <label asp-for="Type" class="form-label">
                             Listing Type
                         </label>
-                        <select asp-for="type"
+                        <select asp-for="Type"
                                 class="form-select"
                                 required>
                             <option value="">Select listing type</option>
@@ -104,8 +104,8 @@
                     </div>
 
                     <div class="form-check mb-4">
-                        <input asp-for="dealOfTheDay" class="form-check-input" />
-                        <label asp-for="dealOfTheDay" class="form-check-label">Deal of the day</label>
+                        <input asp-for="DealOfTheDay" class="form-check-input" />
+                        <label asp-for="DealOfTheDay" class="form-check-label">Deal of the day</label>
                     </div>
 
                     <button type="submit" class="btn btn-primary me-2">

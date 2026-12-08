@@ -1,4 +1,5 @@
 ﻿using HomeScope_Dapper_Api.DTOs.ProductDTOs;
+using HomeScope_Dapper_Api.Repositories.CategoryRepository;
 using HomeScope_Dapper_Api.Repositories.ProductRepository;
 using HomeScope_Dapper_Api.Repositories.StatisticsRepository;
 using Microsoft.AspNetCore.Http;
@@ -12,11 +13,14 @@ namespace HomeScope_Dapper_Api.Controllers
     {
         private readonly IProductRepository _productRepository;
         private readonly IStatisticsRepository _statisticsRepository;
+        private readonly ICategoryRepository _categoryRepository;
 
-        public ProductsController(IProductRepository productRepository, IStatisticsRepository statisticsRepository)
+        public ProductsController(IProductRepository productRepository, IStatisticsRepository statisticsRepository,
+            ICategoryRepository categoryRepository)
         {
             _productRepository = productRepository;
             _statisticsRepository = statisticsRepository;
+            _categoryRepository = categoryRepository;
         }
 
         [HttpGet]
@@ -29,6 +33,11 @@ namespace HomeScope_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateProduct(CreateProductDto createProductDto)
         {
+            if (!await ValidateCategoryAsync(createProductDto.CategoryId))
+            {
+                return ValidationProblem();
+            }
+
             await _productRepository.CreateProductAsync(createProductDto);
             return Ok("Product created successfully.");
         }
@@ -61,6 +70,11 @@ namespace HomeScope_Dapper_Api.Controllers
         [HttpPut("{productId:int}")]
         public async Task<IActionResult> UpdateProduct(int productId, UpdateProductDto updateProductDto)
         {
+            if (!await ValidateCategoryAsync(updateProductDto.CategoryId))
+            {
+                return ValidationProblem();
+            }
+
             var updated = await _productRepository.UpdateProductAsync(productId, updateProductDto);
             if (!updated)
             {
@@ -68,6 +82,17 @@ namespace HomeScope_Dapper_Api.Controllers
             }
 
             return NoContent();
+        }
+
+        private async Task<bool> ValidateCategoryAsync(int categoryId)
+        {
+            if (await _categoryRepository.GetCategoryByIdAsync(categoryId) is not null)
+            {
+                return true;
+            }
+
+            ModelState.AddModelError(nameof(CreateProductDto.CategoryId), "Select an existing category.");
+            return false;
         }
 
         [HttpDelete("{productId:int}")]

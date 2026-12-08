@@ -1,15 +1,34 @@
-﻿namespace HomeScope_Dapper_UI.DTOs.ProductDTOs
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace HomeScope_Dapper_UI.DTOs.ProductDTOs
 {
     public class CreateProductDto
     {
-        public string title { get; set; }
-        public decimal price { get; set; }
-        public string city { get; set; }
-        public string district { get; set; }
-        public string address { get; set; }
-        public int categoryId { get; set; }     
-        public string coverImage { get; set; }
-        public string type { get; set; }
-        public bool dealOfTheDay { get; set; }
+        [Required, StringLength(100)]
+        public string Title { get; set; } = string.Empty;
+
+        [Range(typeof(decimal), "0.01", "9999999999999999.99", ParseLimitsInInvariantCulture = true)]
+        public decimal Price { get; set; }
+
+        [Required, StringLength(100)]
+        public string City { get; set; } = string.Empty;
+
+        [Required, StringLength(100)]
+        public string District { get; set; } = string.Empty;
+
+        [Required, StringLength(500)]
+        public string Address { get; set; } = string.Empty;
+
+        [Range(1, int.MaxValue, ErrorMessage = "Select a category.")]
+        public int CategoryId { get; set; }
+
+        [StringLength(250)]
+        public string? CoverImage { get; set; }
+
+        [Required, StringLength(20)]
+        [RegularExpression("For Sale|For Rent", ErrorMessage = "Select For Sale or For Rent.")]
+        public string Type { get; set; } = string.Empty;
+
+        public bool DealOfTheDay { get; set; }
     }
 }

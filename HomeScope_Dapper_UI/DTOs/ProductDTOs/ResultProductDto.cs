@@ -2,17 +2,17 @@
 {
     public class ResultProductDto
     {
-        public int productID { get; set; }
-        public int categoryId { get; set; }
-        public string title { get; set; }
-        public decimal price { get; set; }
-        public string city { get; set; }
-        public string district { get; set; }
-        public string categoryName { get; set; }
-        public string coverImage { get; set; }
-        public string address { get; set; }
-        public string type { get; set; }
-        public bool dealOfTheDay { get; set; }
-        public DateTime? advertDate { get; set; }
+        public int ProductId { get; set; }
+        public int CategoryId { get; set; }
+        public string Title { get; set; }
+        public decimal Price { get; set; }
+        public string City { get; set; }
+        public string District { get; set; }
+        public string CategoryName { get; set; }
+        public string CoverImage { get; set; }
+        public string Address { get; set; }
+        public string Type { get; set; }
+        public bool DealOfTheDay { get; set; }
+        public DateTime? AdvertDate { get; set; }
     }
 }

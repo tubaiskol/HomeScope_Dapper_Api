@@ -14,6 +14,7 @@
                 {
                     <div class="alert alert-info" role="alert">@productMessage</div>
                 }
+                <partial name="_AdminDeleteFeedback" />
                 <div class="table-responsive">
                     <table class="table align-middle" style="width: 100%; table-layout: fixed; min-width: 1350px;">
                         <thead>
@@ -44,25 +45,26 @@
                                 @foreach (var product in Model)
                                 {
                                     <tr>
-                                        <th scope="row">@product.productID</th>
+                                        <th scope="row">@product.ProductId</th>
                                         <td>
-                                            <img src="@product.coverImage" alt="@product.title" loading="lazy" class="rounded" style="width: 90px; height: 65px; object-fit: cover;" />
+                                            <img src="@product.CoverImage" alt="@product.Title" loading="lazy" class="rounded" style="width: 90px; height: 65px; object-fit: cover;" />
                                         </td>
-                                        <td>@product.title</td>
-                                        <td>@product.categoryName</td>
-                                        <td class="text-nowrap">@product.price.ToString("N2")</td>
-                                        <td>@product.city</td>
-                                        <td>@product.district</td>
+                                        <td>@product.Title</td>
+                                        <td>@product.CategoryName</td>
+                                        <td class="text-nowrap">@product.Price.ToString("N2")</td>
+                                        <td>@product.City</td>
+                                        <td>@product.District</td>
                                         <td class="text-nowrap">
-                                            <span class="badge @(product.type?.Trim() == "For Rent" ? "bg-info text-dark" : "bg-primary")">@product.type</span>
+                                            <span class="badge @(product.Type?.Trim() == "For Rent" ? "bg-info text-dark" : "bg-primary")">@product.Type</span>
                                         </td>
                                         <td><span class="badge bg-warning text-dark">Yes</span></td>
                                         <td class="text-center">
                                             <div class="d-inline-flex align-items-center gap-2 text-nowrap">
-                                                <a asp-controller="Product" asp-action="UpdateProduct" asp-route-productId="@product.productID" asp-route-returnTo="/TodaysPropertyDeals" class="btn btn-sm btn-outline-primary">Update</a>
-                                                <form asp-controller="Product" asp-action="DeleteProduct" asp-route-productId="@product.productID" method="post" class="d-inline">
+                                                <a asp-controller="Product" asp-action="UpdateProduct" asp-route-productId="@product.ProductId" asp-route-returnTo="/TodaysPropertyDeals" class="btn btn-sm btn-outline-primary">Update</a>
+                                                <form asp-controller="Product" asp-action="DeleteProduct" asp-route-productId="@product.ProductId" method="post" class="d-inline">
                                                     <input type="hidden" name="returnTo" value="/TodaysPropertyDeals" />
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                                            data-confirm-delete="This property will be deleted.">Delete</button>
                                                 </form>
                                             </div>
                                         </td>

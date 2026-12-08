@@ -1,31 +1,17 @@
 using HomeScope_Dapper_UI.DTOs.ProductDTOs;
+using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
-    public class TodaysPropertyDealsController : Controller
+    public class TodaysPropertyDealsController(AdminApiClient apiClient) : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-
-        public TodaysPropertyDealsController(IHttpClientFactory httpClientFactory)
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            _httpClientFactory = httpClientFactory;
-        }
-
-        public async Task<IActionResult> Index()
-        {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.GetAsync("https://localhost:44311/api/Products/with-category");
-            response.EnsureSuccessStatusCode();
-
-            var jsonData = await response.Content.ReadAsStringAsync();
-            var products = JsonSerializer.Deserialize<List<ResultProductDto>>(jsonData, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            }) ?? throw new InvalidOperationException("The products API returned an empty response.");
-
-            return View(products.Where(product => product.dealOfTheDay).ToList());
+            var result = await apiClient.GetResultAsync<List<ResultProductDto>>("Products/with-category", cancellationToken);
+            return result.Value is null
+                ? View("AdminRequestError", result.ErrorMessage)
+                : View(result.Value.Where(product => product.DealOfTheDay).ToList());
         }
     }
 }

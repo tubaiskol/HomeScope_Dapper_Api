@@ -1,16 +1,10 @@
-﻿namespace HomeScope_Dapper_UI.DTOs.ProductDTOs
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace HomeScope_Dapper_UI.DTOs.ProductDTOs
 {
-    public class UpdateProductDto
+    public class UpdateProductDto : CreateProductDto
     {
-        public int productID { get; set; }
-        public int categoryId { get; set; }
-        public string title { get; set; }
-        public decimal price { get; set; }
-        public string city { get; set; }
-        public string district { get; set; }
-        public string coverImage { get; set; }
-        public string address { get; set; }
-        public string type { get; set; }
-        public bool dealOfTheDay { get; set; }
+        [Range(1, int.MaxValue)]
+        public int ProductId { get; set; }
     }
 }

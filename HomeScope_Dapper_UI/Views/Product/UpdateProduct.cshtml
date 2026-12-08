@@ -12,50 +12,50 @@
                 <h6 class="mb-4">Update Property</h6>
 
                 <form method="post" asp-controller="Product" asp-action="UpdateProduct">
-                    <input type="hidden" asp-for="productID" />
+                    <input type="hidden" asp-for="ProductId" />
                     <input type="hidden" name="returnTo" value="@ViewBag.ReturnTo" />
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div asp-validation-summary="All" class="text-danger"></div>
 
                     <div class="mb-3">
-                        <label asp-for="title" class="form-label">Property Title</label>
-                        <input asp-for="title" class="form-control" required />
+                        <label asp-for="Title" class="form-label">Property Title</label>
+                        <input asp-for="Title" class="form-control" required />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="price" class="form-label">Price</label>
-                        <input asp-for="price" type="number" min="0" step="0.01" class="form-control" required />
+                        <label asp-for="Price" class="form-label">Price</label>
+                        <input asp-for="Price" type="number" min="0.01" step="0.01" class="form-control" required />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="categoryId" class="form-label">Category</label>
-                        <select asp-for="categoryId" asp-items="ViewBag.categories" class="form-select" required>
+                        <label asp-for="CategoryId" class="form-label">Category</label>
+                        <select asp-for="CategoryId" asp-items="ViewBag.categories" class="form-select" required>
                             <option value="">Select a category</option>
                         </select>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="city" class="form-label">City</label>
-                        <input asp-for="city" class="form-control" required />
+                        <label asp-for="City" class="form-label">City</label>
+                        <input asp-for="City" class="form-control" required />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="district" class="form-label">District</label>
-                        <input asp-for="district" class="form-control" required />
+                        <label asp-for="District" class="form-label">District</label>
+                        <input asp-for="District" class="form-control" required />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="address" class="form-label">Address</label>
-                        <input asp-for="address" class="form-control" required />
+                        <label asp-for="Address" class="form-label">Address</label>
+                        <input asp-for="Address" class="form-control" required />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="coverImage" class="form-label">Cover Image Path</label>
-                        <input asp-for="coverImage" class="form-control" />
+                        <label asp-for="CoverImage" class="form-label">Cover Image Path</label>
+                        <input asp-for="CoverImage" class="form-control" />
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="type" class="form-label">Listing Type</label>
-                        <select asp-for="type" class="form-select" required>
+                        <label asp-for="Type" class="form-label">Listing Type</label>
+                        <select asp-for="Type" class="form-select" required>
                             <option value="">Select listing type</option>
                             <option value="For Sale">For Sale</option>
                             <option value="For Rent">For Rent</option>
@@ -63,8 +63,8 @@
                     </div>
 
                     <div class="form-check mb-4">
-                        <input asp-for="dealOfTheDay" class="form-check-input" />
-                        <label asp-for="dealOfTheDay" class="form-check-label">Deal of the day</label>
+                        <input asp-for="DealOfTheDay" class="form-check-input" />
+                        <label asp-for="DealOfTheDay" class="form-check-label">Deal of the day</label>
                     </div>
 
                     <button type="submit" class="btn btn-primary me-2">Save Changes</button>
