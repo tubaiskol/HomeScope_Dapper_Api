@@ -4,6 +4,11 @@
 @{
     ViewData["Title"] = "Statistics";
     Layout = "~/Views/Admin/Index.cshtml";
+
+    var topCategory = Model.CategoryStatistics.MaxBy(category => category.ProductCount);
+    var topCategoryShare = Model.ProductCount > 0 && topCategory is { ProductCount: > 0 }
+        ? ((decimal)topCategory.ProductCount / Model.ProductCount).ToString("P1")
+        : "—";
 }
 
 <div class="container-fluid pt-4 px-4">
@@ -103,8 +108,18 @@
                 <div class="ms-3">
                     <p class="mb-2">Top Category</p>
                     <h5 class="mb-0 text-break">
-                        @Model.CategoryWithMostProducts
+                        @(topCategory is { ProductCount: > 0 } ? topCategory.CategoryName : "—")
                     </h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
+                <i class="fa fa-chart-pie fa-3x text-primary" aria-hidden="true"></i>
+                <div class="ms-3">
+                    <p class="mb-2">Top Category Share</p>
+                    <h5 class="mb-0">@topCategoryShare</h5>
                 </div>
             </div>
         </div>
