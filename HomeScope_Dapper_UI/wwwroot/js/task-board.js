@@ -13,7 +13,7 @@ if (taskBoard) {
     }
 
     taskPage.addEventListener("submit", event => {
-        if (submitting || (event.target.matches("[data-task-delete]") && !window.confirm("Delete this task?"))) {
+        if (submitting) {
             event.preventDefault();
             return;
         }

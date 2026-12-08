@@ -89,8 +89,9 @@
                                                 <button type="submit" class="btn btn-sm btn-primary mt-2">Save changes</button>
                                             </form>
                                         </details>
-                                        <form asp-action="Delete" asp-route-id="@task.ToDoListID" method="post" data-task-delete>
-                                            <button type="submit" class="btn btn-sm btn-link text-danger p-0">Delete</button>
+                                        <form asp-action="Delete" asp-route-id="@task.ToDoListID" method="post">
+                                            <button type="button" class="btn btn-sm btn-link text-danger p-0"
+                                                    data-confirm-delete="This task will be deleted.">Delete</button>
                                         </form>
                                     </div>
                                 </li>

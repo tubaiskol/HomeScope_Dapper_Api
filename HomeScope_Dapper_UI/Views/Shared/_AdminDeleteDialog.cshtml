@@ -1,0 +1,21 @@
+<style>
+    .admin-delete-dialog {
+        width: min(24rem, calc(100% - 2rem));
+    }
+
+    .admin-delete-dialog::backdrop {
+        background: rgba(15, 23, 42, 0.48);
+    }
+</style>
+
+<dialog class="admin-delete-dialog bg-white border-0 rounded shadow p-0"
+        aria-labelledby="admin-delete-title" aria-describedby="admin-delete-message" data-admin-delete-dialog>
+    <form method="dialog" class="p-4">
+        <h2 id="admin-delete-title" class="h5 mb-2">Confirm deletion</h2>
+        <p id="admin-delete-message" class="mb-4" data-admin-delete-message></p>
+        <div class="d-flex justify-content-end gap-2">
+            <button type="submit" value="cancel" class="btn btn-outline-secondary" autofocus>Cancel</button>
+            <button type="submit" value="confirm" class="btn btn-danger">OK</button>
+        </div>
+    </form>
+</dialog>
