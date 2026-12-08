@@ -1,93 +1,82 @@
-﻿using HomeScope_Dapper_UI.DTOs.EmployeeDTOs;
+﻿using System.Net;
 using HomeScope_Dapper_UI.DTOs.WhoWeAreDTOs;
+using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
-    public class WhoWeAreController : Controller
+    [AutoValidateAntiforgeryToken]
+    public class WhoWeAreController(AdminApiClient apiClient) : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-        public WhoWeAreController(IHttpClientFactory httpClientFactory)
-        {
-            _httpClientFactory = httpClientFactory;
-        }
+        private const string Endpoint = "WhoWeAre";
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.GetAsync("https://localhost:44311/api/WhoWeAre");
-            if (response.IsSuccessStatusCode)
-            {
-                var jsonData = await response.Content.ReadAsStringAsync();
-                var whoWeAre = JsonSerializer.Deserialize<List<ResultWhoWeAreDto>>(jsonData, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
-                return View(whoWeAre);
-            }
-            return View();
+            var result = await apiClient.GetResultAsync<List<ResultWhoWeAreDto>>(Endpoint, cancellationToken);
+            return result.Value is null ? View("AdminRequestError", result.ErrorMessage) : View(result.Value);
         }
 
         [HttpGet]
-        public async Task<IActionResult> CreateWhoWeAre()
-        {
-            return View();
-        }
+        public IActionResult CreateWhoWeAre() => View();
+
         [HttpPost]
-        public async Task<IActionResult> CreateWhoWeAre(CreateWhoWeAreDto createWhoWeAreDto)
+        public async Task<IActionResult> CreateWhoWeAre(CreateWhoWeAreDto model, CancellationToken cancellationToken)
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var json = JsonSerializer.Serialize(createWhoWeAreDto);
-            StringContent content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            var response = await httpClient.PostAsync("https://localhost:44311/api/WhoWeAre/", content);
-            if (response.IsSuccessStatusCode)
+            if (!ModelState.IsValid)
             {
+                return View(model);
+            }
 
-                return RedirectToAction("Index");
-            }
-            return View();
-        }
-        [HttpGet]
-        public async Task<IActionResult> DeleteWhoWeAre(int whoWeAreDetailId)
-        {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.DeleteAsync($"https://localhost:44311/api/WhoWeAre/{whoWeAreDetailId}");
-            if (response.IsSuccessStatusCode)
+            var result = await apiClient.SendAsync(HttpMethod.Post, Endpoint, cancellationToken, model);
+            if (result.IsSuccess)
             {
+                return RedirectToAction(nameof(Index));
+            }
 
-                return RedirectToAction("Index");
-            }
-            return View();
+            result.AddErrorsTo(ModelState);
+            return View(model);
         }
-        [HttpGet]
-        public async Task<IActionResult> UpdateWhoWeAre(int whoWeAreDetailId)
-        {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.GetAsync($"https://localhost:44311/api/WhoWeAre/{whoWeAreDetailId}");
-            if (response.IsSuccessStatusCode)
-            {
-                var jsonData = await response.Content.ReadAsStringAsync();
-                var employee = JsonSerializer.Deserialize<UpdateWhoWeAreDto>(jsonData, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
-                return View(employee);
-            }
-            return View();
-        }
+
         [HttpPost]
-        public async Task<IActionResult> UpdateWhoWeAre(UpdateWhoWeAreDto updateWhoWeAreDto)
+        public async Task<IActionResult> DeleteWhoWeAre(int whoWeAreDetailId, CancellationToken cancellationToken)
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var json = JsonSerializer.Serialize(updateWhoWeAreDto);
-            StringContent content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            var response = await httpClient.PutAsync($"https://localhost:44311/api/WhoWeAre/{updateWhoWeAreDto.WhoWeAreDetailId}", content);
-            if (response.IsSuccessStatusCode)
+            var result = await apiClient.SendAsync(HttpMethod.Delete, $"{Endpoint}/{whoWeAreDetailId}", cancellationToken);
+            if (!result.IsSuccess)
             {
-                return RedirectToAction("Index");
+                TempData["AdminDeleteError"] = result.Feedback;
             }
-            return View();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> UpdateWhoWeAre(int whoWeAreDetailId, CancellationToken cancellationToken)
+        {
+            var result = await apiClient.GetResultAsync<UpdateWhoWeAreDto>($"{Endpoint}/{whoWeAreDetailId}", cancellationToken);
+            if (result.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+
+            return result.Value is null ? View("AdminRequestError", result.ErrorMessage) : View(result.Value);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateWhoWeAre(UpdateWhoWeAreDto model, CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = await apiClient.SendAsync(HttpMethod.Put, $"{Endpoint}/{model.WhoWeAreDetailId}", cancellationToken, model);
+            if (result.IsSuccess)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            result.AddErrorsTo(ModelState);
+            return View(model);
         }
     }
 }

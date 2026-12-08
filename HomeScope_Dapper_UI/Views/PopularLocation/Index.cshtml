@@ -12,6 +12,7 @@
             <div class="bg-light rounded h-100 p-4">
                 <h6 class="mb-4">Popular Locations</h6>
 
+                <partial name="_AdminDeleteFeedback" />
                 <div class="table-responsive">
                     <table class="table align-middle" style="width: 100%;">
                         <thead>
@@ -72,12 +73,10 @@
                                                 Update
                                             </a>
 
-                                            <a asp-controller="PopularLocation"
-                                               asp-action="DeletePopularLocation"
-                                               asp-route-locationId="@location.LocationID"
-                                               class="btn btn-sm btn-outline-danger">
-                                                Delete
-                                            </a>
+                                            <form asp-action="DeletePopularLocation" asp-route-locationId="@location.LocationID" method="post" class="d-inline">
+                                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                                        data-confirm-delete="This location will be deleted.">Delete</button>
+                                            </form>
                                         </td>
                                     </tr>
                                 }

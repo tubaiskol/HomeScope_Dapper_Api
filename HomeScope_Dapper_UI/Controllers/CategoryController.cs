@@ -1,93 +1,82 @@
-﻿using HomeScope_Dapper_UI.DTOs.CategoryDTOs;
+﻿using System.Net;
+using HomeScope_Dapper_UI.DTOs.CategoryDTOs;
+using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
-    public class CategoryController : Controller
+    [AutoValidateAntiforgeryToken]
+    public class CategoryController(AdminApiClient apiClient) : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-        public CategoryController(IHttpClientFactory httpClientFactory)
+        private const string Endpoint = "Categories";
+
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            _httpClientFactory = httpClientFactory;
+            var result = await apiClient.GetResultAsync<List<ResultCategoryDto>>(Endpoint, cancellationToken);
+            return result.Value is null ? View("AdminRequestError", result.ErrorMessage) : View(result.Value);
         }
 
-        public async Task<IActionResult> Index()
-        {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.GetAsync("https://localhost:44311/api/Categories");
-            if (response.IsSuccessStatusCode)
-            {
-                var jsonData = await response.Content.ReadAsStringAsync();
-                var categories = JsonSerializer.Deserialize<List<DTOs.CategoryDTOs.ResultCategoryDto>>(jsonData, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
-                return View(categories);
-
-            }
-
-            return View();
-        }
         [HttpGet]
-        public async Task<IActionResult> CreateCategory()
-        {
-            return View();
-        }
+        public IActionResult CreateCategory() => View();
+
         [HttpPost]
-        public async Task<IActionResult> CreateCategory(CreateCategoryDto createCategoryDto)
+        public async Task<IActionResult> CreateCategory(CreateCategoryDto model, CancellationToken cancellationToken)
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var json = JsonSerializer.Serialize(createCategoryDto);
-            StringContent content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            var response = await httpClient.PostAsync("https://localhost:44311/api/Categories/", content);
-            if (response.IsSuccessStatusCode)
+            if (!ModelState.IsValid)
             {
+                return View(model);
+            }
 
-                return RedirectToAction("Index");
-            }
-            return View();
-        }
-        [HttpGet]
-        public async Task<IActionResult> DeleteCategory(int categoryId)
-        {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.DeleteAsync($"https://localhost:44311/api/Categories/{categoryId}");
-            if (response.IsSuccessStatusCode)
+            var result = await apiClient.SendAsync(HttpMethod.Post, Endpoint, cancellationToken, model);
+            if (result.IsSuccess)
             {
+                return RedirectToAction(nameof(Index));
+            }
 
-                return RedirectToAction("Index");
-            }
-            return View();
+            result.AddErrorsTo(ModelState);
+            return View(model);
         }
-        [HttpGet]
-        public async Task<IActionResult> UpdateCategory(int categoryId)
-        {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.GetAsync($"https://localhost:44311/api/Categories/{categoryId}");
-            if (response.IsSuccessStatusCode)
-            {
-                var jsonData = await response.Content.ReadAsStringAsync();
-                var category = JsonSerializer.Deserialize<UpdateCategoryDto>(jsonData, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
-                return View(category);
-            }
-            return View();
-        }
+
         [HttpPost]
-        public async Task<IActionResult> UpdateCategory(UpdateCategoryDto updateCategoryDto)
+        public async Task<IActionResult> DeleteCategory(int categoryId, CancellationToken cancellationToken)
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var json = JsonSerializer.Serialize(updateCategoryDto);
-            StringContent content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            var response = await httpClient.PutAsync($"https://localhost:44311/api/Categories/{updateCategoryDto.CategoryId}", content);
-            if (response.IsSuccessStatusCode)
+            var result = await apiClient.SendAsync(HttpMethod.Delete, $"{Endpoint}/{categoryId}", cancellationToken);
+            if (!result.IsSuccess)
             {
-                return RedirectToAction("Index");
+                TempData["AdminDeleteError"] = result.Feedback;
             }
-            return View();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> UpdateCategory(int categoryId, CancellationToken cancellationToken)
+        {
+            var result = await apiClient.GetResultAsync<UpdateCategoryDto>($"{Endpoint}/{categoryId}", cancellationToken);
+            if (result.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+
+            return result.Value is null ? View("AdminRequestError", result.ErrorMessage) : View(result.Value);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateCategory(UpdateCategoryDto model, CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = await apiClient.SendAsync(HttpMethod.Put, $"{Endpoint}/{model.CategoryId}", cancellationToken, model);
+            if (result.IsSuccess)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            result.AddErrorsTo(ModelState);
+            return View(model);
         }
     }
 }

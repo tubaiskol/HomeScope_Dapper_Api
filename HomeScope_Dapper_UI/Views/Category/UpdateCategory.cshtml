@@ -10,6 +10,7 @@
             <div class="bg-light rounded p-4">
                 <h6 class="mb-4">Update Category</h6>
                 <form method="post" asp-action="UpdateCategory">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
                     <input type="hidden" asp-for="CategoryId" />
                     <div class="mb-3">
                         <label asp-for="CategoryName" class="form-label">

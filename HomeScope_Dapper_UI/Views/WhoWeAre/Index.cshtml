@@ -11,6 +11,7 @@
             <div class="bg-light rounded h-100 p-4">
                 <h6 class="mb-4">Who We Are</h6>
 
+                <partial name="_AdminDeleteFeedback" />
                 <div class="table-responsive">
                     <table class="table align-middle" style="width: 100%;">
                         <thead>
@@ -65,12 +66,10 @@
                                                 Update
                                             </a>
 
-                                            <a asp-controller="WhoWeAre"
-                                               asp-action="DeleteWhoWeAre"
-                                               asp-route-whoWeAreDetailId="@item.WhoWeAreDetailId"
-                                               class="btn btn-sm btn-outline-danger">
-                                                Delete
-                                            </a>
+                                            <form asp-action="DeleteWhoWeAre" asp-route-whoWeAreDetailId="@item.WhoWeAreDetailId" method="post" class="d-inline">
+                                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                                        data-confirm-delete="This Who We Are entry will be deleted.">Delete</button>
+                                            </form>
                                         </td>
                                     </tr>
                                 }

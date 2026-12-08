@@ -1,4 +1,4 @@
-﻿@model List<CreateCategoryDto>
+﻿@model CreateCategoryDto
 @{
     ViewData["Title"] = "Create Category";
     Layout = "~/Views/Admin/Index.cshtml";
@@ -10,8 +10,9 @@
             <div class="bg-light rounded h-100 p-4">
                 <h6 class="mb-4">Create New Category</h6>
                 <form method="post" asp-action="CreateCategory">
-                    <label for="CategoryName">Category Name:</label>
-                    <input type="text" id="CategoryName" name="CategoryName" class="form-control" required />   
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <label asp-for="CategoryName">Category Name</label>
+                    <input asp-for="CategoryName" class="form-control" required />
                     <br />
                     <button type="submit" class="btn btn-primary">Create</button>
                 </form>

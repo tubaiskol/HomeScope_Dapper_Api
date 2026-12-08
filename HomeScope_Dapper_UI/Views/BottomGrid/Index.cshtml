@@ -12,6 +12,7 @@
             <div class="bg-light rounded h-100 p-4">
                 <h6 class="mb-4">Bottom Grid</h6>
 
+                <partial name="_AdminDeleteFeedback" />
                 <div class="table-responsive">
                     <table class="table align-middle" style="width: 100%;">
                         <thead>
@@ -73,12 +74,10 @@
                                                 Update
                                             </a>
 
-                                            <a asp-controller="BottomGrid"
-                                               asp-action="DeleteBottomGrid"
-                                               asp-route-bottomGridId="@item.BottomGridID"
-                                               class="btn btn-sm btn-outline-danger">
-                                                Delete
-                                            </a>
+                                            <form asp-action="DeleteBottomGrid" asp-route-bottomGridId="@item.BottomGridID" method="post" class="d-inline">
+                                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                                        data-confirm-delete="This bottom grid entry will be deleted.">Delete</button>
+                                            </form>
                                         </td>
                                     </tr>
                                 }

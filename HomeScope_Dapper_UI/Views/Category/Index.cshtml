@@ -10,6 +10,7 @@
         <div class="col-12">
             <div class="bg-light rounded h-100 p-4">
                 <h6 class="mb-4">Property Categories</h6>
+                <partial name="_AdminDeleteFeedback" />
                 <div class="table-responsive">
                     <table class="table align-middle" style="width: 100%;">
                         <thead>
@@ -51,12 +52,10 @@
                                                 Update
                                             </a>
 
-                                            <a asp-controller="Category"
-                                               asp-action="DeleteCategory"
-                                               asp-route-categoryId="@category.CategoryId"
-                                               class="btn btn-sm btn-outline-danger">
-                                                Delete
-                                            </a>
+                                            <form asp-action="DeleteCategory" asp-route-categoryId="@category.CategoryId" method="post" class="d-inline">
+                                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                                        data-confirm-delete="This category will be deleted.">Delete</button>
+                                            </form>
                                         </td>
                                     </tr>
                                 }
