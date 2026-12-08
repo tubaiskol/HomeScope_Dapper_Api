@@ -1,4 +1,5 @@
 ﻿@model List<ResultProductDto>
+@using System.Globalization
 
 @{
     ViewData["Title"] = "Properties";
@@ -17,19 +18,20 @@
                 }
                 <div class="table-responsive">
                     <table class="table align-middle"
-                           style="width: 100%; table-layout: fixed; min-width: 1450px;">
+                           style="width: 100%; table-layout: fixed; min-width: 1500px;">
                         <thead>
                             <tr>
                                 <th scope="col" style="width: 4%;">ID</th>
-                                <th scope="col" style="width: 8%;">Image</th>
-                                <th scope="col" style="width: 20%;">Property Title</th>
-                                <th scope="col" style="width: 10%;">Category</th>
-                                <th scope="col" style="width: 10%;">Price</th>
+                                <th scope="col" style="width: 7%;">Image</th>
+                                <th scope="col" style="width: 17%;">Property Title</th>
+                                <th scope="col" style="width: 9%;">Category</th>
+                                <th scope="col" style="width: 9%;">Price</th>
                                 <th scope="col" style="width: 7%;">City</th>
-                                <th scope="col" style="width: 8%;">District</th>
+                                <th scope="col" style="width: 7%;">District</th>
                                 <th scope="col" style="width: 8%;">Listing Type</th>
+                                <th scope="col" style="width: 8%;">Advert Date</th>
                                 <th scope="col" style="width: 7%;">Deal of the Day</th>
-                                <th scope="col" class="text-center" style="width: 18%;">
+                                <th scope="col" class="text-center" style="width: 17%;">
                                     Actions
                                 </th>
                             </tr>
@@ -38,7 +40,7 @@
                             @if (Model.Count == 0)
                             {
                                 <tr>
-                                    <td colspan="10" class="text-center text-muted py-4">
+                                    <td colspan="11" class="text-center text-muted py-4">
                                         No properties found.
                                     </td>
                                 </tr>
@@ -75,6 +77,17 @@
                                             <span class="badge @(product.type?.Trim() == "For Rent" ? "bg-info text-dark" : "bg-primary")">
                                                 @product.type
                                             </span>
+                                        </td>
+
+                                        <td class="text-nowrap">
+                                            @if (product.advertDate is DateTime advertDate)
+                                            {
+                                                <time datetime="@(advertDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))">@advertDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)</time>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">—</span>
+                                            }
                                         </td>
 
                                         <td>

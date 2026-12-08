@@ -151,7 +151,9 @@ namespace HomeScope_Dapper_Api.Repositories.StatisticsRepository
                     c.CategoryName,
                     p.CoverImage,
                     p.Address,
-                    p.[Type]
+                    p.[Type],
+                    p.DealOfTheDay,
+                    p.AdvertDate
                 FROM Product p
                 LEFT JOIN Category c ON p.ProductCategory = c.CategoryID
                 ORDER BY p.ProductID DESC";

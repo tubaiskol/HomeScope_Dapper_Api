@@ -13,5 +13,6 @@
         public string address { get; set; }
         public string type { get; set; }
         public bool dealOfTheDay { get; set; }
+        public DateTime? advertDate { get; set; }
     }
 }

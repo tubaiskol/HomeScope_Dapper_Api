@@ -1,5 +1,6 @@
 ﻿using HomeScope_Dapper_Api.DTOs.ProductDTOs;
 using HomeScope_Dapper_Api.Repositories.ProductRepository;
+using HomeScope_Dapper_Api.Repositories.StatisticsRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,10 +11,12 @@ namespace HomeScope_Dapper_Api.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly IProductRepository _productRepository;
+        private readonly IStatisticsRepository _statisticsRepository;
 
-        public ProductsController(IProductRepository productRepository)
+        public ProductsController(IProductRepository productRepository, IStatisticsRepository statisticsRepository)
         {
             _productRepository = productRepository;
+            _statisticsRepository = statisticsRepository;
         }
 
         [HttpGet]
@@ -35,6 +38,13 @@ namespace HomeScope_Dapper_Api.Controllers
         {
             var productsWithCategory = await _productRepository.GetAllProductsWithCategoryAsync();
             return Ok(productsWithCategory);
+        }
+
+        [HttpGet("last-5-product-list")]
+        public async Task<ActionResult<List<ResultProductWithCategoryDto>>> GetLatestProducts()
+        {
+            var products = await _statisticsRepository.GetLatestProductsAsync();
+            return Ok(products);
         }
 
         [HttpGet("{productId:int}")]

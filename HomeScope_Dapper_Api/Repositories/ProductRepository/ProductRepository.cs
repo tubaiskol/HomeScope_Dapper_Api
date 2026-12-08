@@ -12,21 +12,20 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
         {
             _context = context;
         }
-        public async Task<List<ResultProductDto?>> GetAllProductsAsync()
+        public async Task<List<ResultProductListItemDto>> GetAllProductsAsync()
         {
-            string query = "SELECT * FROM Product";
-            var parameters = new DynamicParameters();
+            const string query = "SELECT ProductID, Title, Price, City, District, CoverImage, Address, Type, DealOfTheDay FROM Product";
 
             using (var connection = _context.CreateConnection())
             {
-                var products = await connection.QueryAsync<ResultProductDto?>(query, parameters);
+                var products = await connection.QueryAsync<ResultProductListItemDto>(query);
                 return products.ToList();
             }
         }
 
         public async Task<List<ResultProductWithCategoryDto?>> GetAllProductsWithCategoryAsync()
         {
-            string query = "SELECT p.ProductID, p.Title, p.Price, p.Address, p.City, p.District, c.CategoryName, p.Type, p.CoverImage, p.DealOfTheDay FROM Product p INNER JOIN Category c ON p.ProductCategory = c.CategoryID";
+            string query = "SELECT p.ProductID, p.Title, p.Price, p.Address, p.City, p.District, c.CategoryName, p.Type, p.CoverImage, p.DealOfTheDay, p.AdvertDate FROM Product p INNER JOIN Category c ON p.ProductCategory = c.CategoryID";
             var parameters = new DynamicParameters();
             using (var connection = _context.CreateConnection())
             {
