@@ -1,8 +1,12 @@
+using HomeScope_Dapper_UI.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<AdminApiClient>(client =>
+    client.BaseAddress = new Uri("https://localhost:44311/api/"));
 
 var app = builder.Build();
 

@@ -1,5 +1,10 @@
 ﻿@{
-    var isDashboard = ViewContext.RouteData.Values["controller"] as string == "Dashboard";
+    var currentController = ViewContext.RouteData.Values["controller"] as string;
+    bool IsCurrent(string controller) => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+    var isDashboard = IsCurrent("Dashboard");
+    var isToDoList = IsCurrent("ToDoList");
+    var isReceivedMessages = IsCurrent("ReceivedMessages");
+    var isTestimonials = IsCurrent("Testimonials");
 }
 
 <div class="sidebar pe-4 pb-3">
@@ -23,6 +28,8 @@
         <div class="navbar-nav w-100">
             <a asp-controller="Dashboard" asp-action="Index" class="nav-item nav-link @(isDashboard ? "active" : "")"
                aria-current="@(isDashboard ? "page" : null)"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a>
+            <a asp-controller="ToDoList" asp-action="Index" class="nav-item nav-link @(isToDoList ? "active" : "")"
+               aria-current="@(isToDoList ? "page" : null)"><i class="fa fa-tasks me-2" aria-hidden="true"></i>To Do List</a>
             <a asp-controller="Default" asp-action="Index" class="nav-item nav-link"><i class="fa fa-globe me-2"></i>Go to Website</a>
             <a asp-controller="Category" asp-action="Index" class="nav-item nav-link"><i class="fa fa-th-large me-2"></i>Categories</a>
             <a asp-controller="Employee" asp-action="Index" class="nav-item nav-link"><i class="fa fa-users me-2"></i>Employees</a>
@@ -36,7 +43,10 @@
             <a asp-controller="PopularLocation" asp-action="Index" class="nav-item nav-link"><i class="fa fa-map-marker-alt me-2"></i>Locations</a>
             <a asp-controller="TodaysPropertyDeals" asp-action="Index" class="nav-item nav-link"><i class="fa fa-tags me-2"></i>Today's Property Deals</a>
             <a href="chart.html" class="nav-item nav-link"><i class="fa fa-address-book me-2"></i>Contact Information</a>
-            <a href="chart.html" class="nav-item nav-link"><i class="fa fa-envelope me-2"></i>Received Messages</a>
+            <a asp-controller="ReceivedMessages" asp-action="Index" class="nav-item nav-link @(isReceivedMessages ? "active" : "")"
+               aria-current="@(isReceivedMessages ? "page" : null)"><i class="fa fa-envelope me-2" aria-hidden="true"></i>Received Messages</a>
+            <a asp-controller="Testimonials" asp-action="Index" class="nav-item nav-link @(isTestimonials ? "active" : "")"
+               aria-current="@(isTestimonials ? "page" : null)"><i class="fa fa-quote-left me-2" aria-hidden="true"></i>Testimonials</a>
             <a href="chart.html" class="nav-item nav-link"><i class="fa fa-cog me-2"></i>Settings</a>
             <a href="chart.html" class="nav-item nav-link"><i class="fa fa-sign-out-alt me-2"></i>Log Out</a>
             <div class="nav-item dropdown">

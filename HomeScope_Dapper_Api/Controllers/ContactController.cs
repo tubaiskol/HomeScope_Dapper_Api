@@ -1,0 +1,49 @@
+﻿using Microsoft.AspNetCore.Http;
+using HomeScope_Dapper_Api.DTOs.ContactDTOs;
+using HomeScope_Dapper_Api.Repositories.ContactRepository;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HomeScope_Dapper_Api.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class ContactController(IContactRepository contactRepository) : ControllerBase
+    {
+        [HttpGet]
+        public async Task<ActionResult<List<ResultContactDto>>> GetAllContacts()
+        {
+            return Ok(await contactRepository.GetAllContactsAsync());
+        }
+
+        [HttpGet("last-4-contacts")]
+        public async Task<ActionResult<List<ResultContactDto>>> GetLatestContacts()
+        {
+            return Ok(await contactRepository.GetLatestContactsAsync());
+        }
+
+        [HttpGet("{contactId:int}")]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<GetContactDto>> GetContactById(int contactId)
+        {
+            var contact = await contactRepository.GetContactByIdAsync(contactId);
+            return contact is null ? NotFound() : Ok(contact);
+        }
+
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        public async Task<IActionResult> CreateContact(CreateContactDto contactDto)
+        {
+            var contactId = await contactRepository.CreateContactAsync(contactDto);
+            return CreatedAtAction(nameof(GetContactById), new { contactId }, new { contactId });
+        }
+
+        [HttpDelete("{contactId:int}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeleteContact(int contactId)
+        {
+            var deleted = await contactRepository.DeleteContactAsync(contactId);
+            return deleted ? NoContent() : NotFound();
+        }
+    }
+}
