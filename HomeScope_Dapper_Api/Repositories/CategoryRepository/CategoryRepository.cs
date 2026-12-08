@@ -12,7 +12,7 @@ namespace HomeScope_Dapper_Api.Repositories.CategoryRepository
             _context = context;
         }
 
-        public async void CreateCategory(CreateCategoryDto categoryDto)
+        public async Task CreateCategory(CreateCategoryDto categoryDto)
         {
             string query = "insert into Category (CategoryName, CategoryStatus) values (@categoryName, @categoryStatus)";
             var parameters = new DynamicParameters();

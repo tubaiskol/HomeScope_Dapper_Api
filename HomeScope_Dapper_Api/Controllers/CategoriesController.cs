@@ -26,7 +26,7 @@ namespace HomeScope_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateCategory(CreateCategoryDto categoryDto)
         {
-            _categoryRepository.CreateCategory(categoryDto);
+            await _categoryRepository.CreateCategory(categoryDto);
             return Ok("Category created successfully.");
         }
 
