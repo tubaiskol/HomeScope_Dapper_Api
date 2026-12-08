@@ -1,41 +1,28 @@
-﻿using HomeScope_Dapper_UI.DTOs.ProductDTOs;
+﻿using HomeScope_Dapper_UI.DTOs.ContactDTOs;
+using HomeScope_Dapper_UI.DTOs.ProductDTOs;
 using HomeScope_Dapper_UI.DTOs.StatisticsDTOs;
+using HomeScope_Dapper_UI.DTOs.TestimonialDTOs;
+using HomeScope_Dapper_UI.DTOs.ToDoListDTOs;
 using HomeScope_Dapper_UI.Models;
+using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
-    public class DashboardController(
-        IHttpClientFactory httpClientFactory,
-        ILogger<DashboardController> logger) : Controller
+    public class DashboardController(AdminApiClient apiClient) : Controller
     {
-        private const string StatisticsApiUrl = "https://localhost:44311/api/Statistics/";
-
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            var client = httpClientFactory.CreateClient();
-            var summaryTask = GetDashboardDataAsync<ResultDashboardStatisticsDto>(client, "summary", cancellationToken);
-            var latestProductsTask = GetDashboardDataAsync<List<ResultProductWithCategoryDto>>(
-                client, "latest-products", cancellationToken);
+            var summaryTask = apiClient.GetAsync<ResultDashboardStatisticsDto>("Statistics/summary", cancellationToken);
+            var latestProductsTask = apiClient.GetAsync<List<ResultProductWithCategoryDto>>("Statistics/latest-products", cancellationToken);
+            var latestMessagesTask = apiClient.GetAsync<List<ResultContactDto>>("Contact/last-4-contacts", cancellationToken);
+            var testimonialsTask = apiClient.GetAsync<List<ResultTestimonialDto>>("Testimonials", cancellationToken);
+            var latestToDoListTask = apiClient.GetAsync<List<ResultToDoListDto>>("ToDoList/last-4-contacts", cancellationToken);
 
-            await Task.WhenAll(summaryTask, latestProductsTask);
-            return View(new DashboardViewModel(await summaryTask, await latestProductsTask));
-        }
+            await Task.WhenAll(summaryTask, latestProductsTask, latestMessagesTask, testimonialsTask, latestToDoListTask);
 
-        private async Task<T?> GetDashboardDataAsync<T>(
-            HttpClient client, string endpoint, CancellationToken cancellationToken) where T : class
-        {
-            try
-            {
-                return await client.GetFromJsonAsync<T>(StatisticsApiUrl + endpoint, cancellationToken);
-            }
-            catch (Exception exception) when (exception is HttpRequestException or JsonException ||
-                (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested))
-            {
-                logger.LogWarning(exception, "Could not load admin dashboard data from {Endpoint}.", endpoint);
-                return null;
-            }
+            return View(new DashboardViewModel(
+                await summaryTask, await latestProductsTask, await latestMessagesTask, await testimonialsTask, await latestToDoListTask));
         }
     }
 }

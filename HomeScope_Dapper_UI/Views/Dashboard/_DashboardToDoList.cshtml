@@ -1,0 +1,35 @@
+@model DashboardViewModel
+
+@{
+    var tasks = Model.Tasks;
+}
+
+<section class="bg-light rounded p-4 h-100" aria-labelledby="dashboard-todo-heading">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 id="dashboard-todo-heading" class="h6 mb-0">To Do List</h2>
+        <a asp-controller="ToDoList" asp-action="Index" class="btn btn-sm btn-outline-primary">Manage tasks</a>
+    </div>
+
+    @if (tasks is null)
+    {
+        <p class="text-muted mb-0" role="status">Tasks are temporarily unavailable.</p>
+    }
+    else if (tasks.Count == 0)
+    {
+        <p class="text-muted mb-0">No tasks yet.</p>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush overflow-auto" style="max-height: 18rem;" tabindex="0" aria-labelledby="dashboard-todo-heading">
+            @foreach (var task in tasks)
+            {
+                <li class="list-group-item bg-transparent d-flex align-items-center justify-content-between gap-2 px-0 py-2">
+                    <span class="text-break @(task.Status ? "text-muted text-decoration-line-through" : "text-dark")">@task.Description</span>
+                    <span class="badge rounded-pill @(task.Status ? "bg-success" : "bg-secondary")">
+                        @(task.Status ? "Completed" : "Pending")
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+</section>

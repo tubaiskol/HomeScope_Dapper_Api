@@ -15,6 +15,18 @@
         </div>
     </div>
 
+    <div class="row row-cols-1 row-cols-xl-3 g-4 mb-4">
+        <div class="col">
+            <partial name="_DashboardToDoList" model="Model" />
+        </div>
+        <div class="col">
+            <partial name="_DashboardMessages" model="Model" />
+        </div>
+        <div class="col">
+            <partial name="_DashboardTestimonials" model="Model" />
+        </div>
+    </div>
+
     @if (Model.Summary is not { } summary)
     {
         <div class="alert alert-warning mb-0" role="status">

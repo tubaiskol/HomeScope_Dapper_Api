@@ -1,0 +1,48 @@
+@model DashboardViewModel
+@using System.Globalization
+
+@{
+    var messages = Model.LatestMessages;
+    var dateCulture = CultureInfo.GetCultureInfo("en-US");
+}
+
+<section class="bg-light rounded p-4 h-100" aria-labelledby="dashboard-messages-heading">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <h2 id="dashboard-messages-heading" class="h6 mb-0">Messages</h2>
+        <a asp-controller="ReceivedMessages" asp-action="Index" class="btn btn-sm btn-outline-primary">See all messages</a>
+    </div>
+
+    @if (messages is null)
+    {
+        <p class="text-muted mt-3 mb-0" role="status">Messages are temporarily unavailable.</p>
+    }
+    else if (messages.Count == 0)
+    {
+        <p class="text-muted mt-3 mb-0">No messages received yet.</p>
+    }
+    else
+    {
+        <ul class="list-unstyled mb-0">
+            @for (var index = 0; index < messages.Count; index++)
+            {
+                var message = messages[index];
+                var dividerClass = index < messages.Count - 1 ? "border-bottom pb-3" : "";
+                <li class="d-flex align-items-center gap-3 pt-3 @dividerClass">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-white text-primary flex-shrink-0"
+                          style="width: 40px; height: 40px;" aria-hidden="true">
+                        <i class="fa fa-user"></i>
+                    </span>
+                    <div class="flex-grow-1" style="min-width: 0;">
+                        <div class="d-flex align-items-baseline justify-content-between gap-2">
+                            <p class="fw-bold text-dark text-truncate mb-0">@message.Name</p>
+                            <time class="small text-nowrap text-muted" datetime="@message.SendDate.ToString("yyyy-MM-dd", dateCulture)">
+                                @message.SendDate.ToString("dd MMM yyyy", dateCulture)
+                            </time>
+                        </div>
+                        <p class="text-truncate mb-0">@message.Message</p>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>
