@@ -12,9 +12,14 @@ namespace HomeScope_Dapper_UI.Controllers
 
         [HttpGet]
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
+            => View(await LoadTasksAsync(cancellationToken));
+
+        [HttpGet]
+        [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+        public async Task<IActionResult> Board(CancellationToken cancellationToken)
         {
-            var tasks = await apiClient.GetAsync<List<ResultToDoListDto>>(Endpoint, cancellationToken);
-            return View(tasks?.OrderByDescending(task => task.ToDoListID).ToList());
+            var tasks = await LoadTasksAsync(cancellationToken);
+            return tasks is not null ? PartialView("_TaskBoard", tasks) : StatusCode(StatusCodes.Status502BadGateway);
         }
 
         [HttpPost]
@@ -61,6 +66,12 @@ namespace HomeScope_Dapper_UI.Controllers
         {
             var deleted = await apiClient.SendAsync(HttpMethod.Delete, $"{Endpoint}/{id}", cancellationToken);
             return RedirectWithFeedback(deleted, "Task deleted.");
+        }
+
+        private async Task<List<ResultToDoListDto>?> LoadTasksAsync(CancellationToken cancellationToken)
+        {
+            var tasks = await apiClient.GetAsync<List<ResultToDoListDto>>(Endpoint, cancellationToken);
+            return tasks?.OrderByDescending(task => task.ToDoListID).ToList();
         }
 
         private IActionResult InvalidDescription()

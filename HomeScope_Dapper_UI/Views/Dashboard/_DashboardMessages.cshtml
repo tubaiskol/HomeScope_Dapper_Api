@@ -1,8 +1,8 @@
-@model DashboardViewModel
+@model IReadOnlyList<HomeScope_Dapper_UI.DTOs.ContactDTOs.ResultContactDto>?
 @using System.Globalization
 
 @{
-    var messages = Model.LatestMessages;
+    var messages = Model;
     var dateCulture = CultureInfo.GetCultureInfo("en-US");
 }
 

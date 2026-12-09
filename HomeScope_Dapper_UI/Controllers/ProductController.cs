@@ -10,10 +10,22 @@ namespace HomeScope_Dapper_UI.Controllers
     [AutoValidateAntiforgeryToken]
     public class ProductController(AdminApiClient apiClient) : Controller
     {
+        private const string ProductListEndpoint = "Products/with-category";
+
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            var result = await apiClient.GetResultAsync<List<ResultProductDto>>("Products/with-category", cancellationToken);
+            var result = await apiClient.GetResultAsync<List<ResultProductDto>>(ProductListEndpoint, cancellationToken);
             return result.Value is null ? View("AdminRequestError", result.ErrorMessage) : View(result.Value);
+        }
+
+        [HttpGet]
+        [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+        public async Task<IActionResult> Rows(CancellationToken cancellationToken)
+        {
+            var result = await apiClient.GetResultAsync<List<ResultProductDto>>(ProductListEndpoint, cancellationToken);
+            return result.Value is { } products
+                ? PartialView("_ProductRows", products)
+                : StatusCode(StatusCodes.Status502BadGateway);
         }
 
         [HttpGet]

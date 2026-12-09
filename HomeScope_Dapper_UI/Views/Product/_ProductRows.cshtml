@@ -1,0 +1,100 @@
+@model List<ResultProductDto>
+@using System.Globalization
+
+@{
+    int count = 0;
+}
+
+@if (Model.Count == 0)
+{
+    <tr>
+        <td colspan="11" class="text-center text-muted py-4">
+            No properties found.
+        </td>
+    </tr>
+}
+else
+{
+    @foreach (var product in Model)
+    {
+        count++;
+        <tr>
+            <th scope="row">@count</th>
+
+            <td>
+                <img src="@product.CoverImage"
+                     alt="@product.Title"
+                     loading="lazy"
+                     class="rounded"
+                     style="width: 90px; height: 65px; object-fit: cover;" />
+            </td>
+
+            <td>@product.Title</td>
+
+            <td>@product.CategoryName</td>
+
+            <td class="text-nowrap">
+                @product.Price.ToString("N2")
+            </td>
+
+            <td>@product.City</td>
+
+            <td>@product.District</td>
+
+            <td class="text-nowrap">
+                <span class="badge @(product.Type?.Trim() == "For Rent" ? "bg-info text-dark" : "bg-primary")">
+                    @product.Type
+                </span>
+            </td>
+
+            <td class="text-nowrap">
+                @if (product.AdvertDate is DateTime advertDate)
+                {
+                    <time datetime="@(advertDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))">@advertDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)</time>
+                }
+                else
+                {
+                    <span class="text-muted">—</span>
+                }
+            </td>
+
+            <td>
+                @if (product.DealOfTheDay)
+                {
+                    <span class="badge bg-warning text-dark">Yes</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">No</span>
+                }
+            </td>
+
+            <td class="text-center">
+                <div class="d-inline-flex align-items-center gap-2 text-nowrap">
+                    <a asp-controller="Product"
+                       asp-action="UpdateProduct"
+                       asp-route-productId="@product.ProductId"
+                       asp-route-returnTo="/Product/Index"
+                       class="btn btn-sm btn-outline-primary">
+                        Update
+                    </a>
+
+                    <form asp-controller="Product"
+                          asp-action="DeleteProduct"
+                             asp-route-productId="@product.ProductId"
+                             method="post"
+                             class="d-inline">
+                          <input type="hidden" name="returnTo" value="/Product/Index" />
+                          <button type="button" class="btn btn-sm btn-outline-danger"
+                                  data-confirm-delete="This property will be deleted.">
+                            Delete
+                        </button>
+                    </form>
+
+                    <a asp-controller="Property" asp-action="Details" asp-route-id="@product.ProductId"
+                       class="btn btn-sm btn-outline-secondary">View on Site</a>
+                </div>
+            </td>
+        </tr>
+    }
+}
