@@ -6,6 +6,11 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
 {
     public class ProductRepository : IProductRepository
     {
+        private const string ProductColumns = """
+            p.ProductID, p.Title, p.Price, p.Address, p.City, p.District,
+            c.CategoryName, p.[Type], p.CoverImage, p.DealOfTheDay, p.AdvertDate
+            """;
+
         private readonly Context _context;
       
         public ProductRepository(Context context)
@@ -25,13 +30,36 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
 
         public async Task<List<ResultProductWithCategoryDto?>> GetAllProductsWithCategoryAsync()
         {
-            string query = "SELECT p.ProductID, p.Title, p.Price, p.Address, p.City, p.District, c.CategoryName, p.Type, p.CoverImage, p.DealOfTheDay, p.AdvertDate FROM Product p INNER JOIN Category c ON p.ProductCategory = c.CategoryID";
-            var parameters = new DynamicParameters();
+            const string query = $"SELECT {ProductColumns} FROM Product p INNER JOIN Category c ON p.ProductCategory = c.CategoryID";
             using (var connection = _context.CreateConnection())
             {
-                var productsWithCategory = await connection.QueryAsync<ResultProductWithCategoryDto?>(query, parameters);
+                var productsWithCategory = await connection.QueryAsync<ResultProductWithCategoryDto?>(query);
                 return productsWithCategory.ToList();
             }
+        }
+
+        public async Task<List<ResultProductWithCategoryDto>> GetDealsAsync(CancellationToken cancellationToken)
+        {
+            const string query = $"""
+                SELECT {ProductColumns}
+                FROM Product p INNER JOIN Category c ON p.ProductCategory = c.CategoryID
+                WHERE p.DealOfTheDay = 1
+                """;
+            using var connection = _context.CreateConnection();
+            var command = new CommandDefinition(query, cancellationToken: cancellationToken);
+            return (await connection.QueryAsync<ResultProductWithCategoryDto>(command)).AsList();
+        }
+
+        public async Task<ResultProductWithCategoryDto?> GetProductWithCategoryByIdAsync(int productId, CancellationToken cancellationToken)
+        {
+            const string query = $"""
+                SELECT {ProductColumns}
+                FROM Product p LEFT JOIN Category c ON p.ProductCategory = c.CategoryID
+                WHERE p.ProductID = @productId
+                """;
+            using var connection = _context.CreateConnection();
+            var command = new CommandDefinition(query, new { productId }, cancellationToken: cancellationToken);
+            return await connection.QuerySingleOrDefaultAsync<ResultProductWithCategoryDto>(command);
         }
 
         public async Task<ResultProductDto?> GetProductByIdAsync(int productId)
@@ -55,9 +83,18 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
             }
         }
 
-        public async Task<bool> UpdateProductAsync(int productId, UpdateProductDto updateProductDto)
+        public async Task<bool?> UpdateProductAsync(int productId, UpdateProductDto updateProductDto)
         {
-            const string query = "UPDATE Product SET Title = @Title, Price = @Price, City = @City, District = @District, Address = @Address, ProductCategory = @CategoryId, CoverImage = @CoverImage, Type = @Type, DealOfTheDay = @DealOfTheDay WHERE ProductID = @ProductID; SELECT CASE WHEN EXISTS (SELECT 1 FROM Product WHERE ProductID = @ProductID) THEN 1 ELSE 0 END";
+            const string query = """
+                DECLARE @Changed TABLE (WasDealOfTheDay bit NOT NULL);
+                UPDATE Product
+                SET Title = @Title, Price = @Price, City = @City, District = @District,
+                    Address = @Address, ProductCategory = @CategoryId, CoverImage = @CoverImage,
+                    [Type] = @Type, DealOfTheDay = @DealOfTheDay
+                OUTPUT ISNULL(DELETED.DealOfTheDay, 0) INTO @Changed
+                WHERE ProductID = @productId;
+                SELECT WasDealOfTheDay FROM @Changed;
+                """;
             var parameters = new DynamicParameters();
             parameters.Add("Title", updateProductDto.Title);
             parameters.Add("Price", updateProductDto.Price);
@@ -71,16 +108,43 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
             parameters.Add(@"productId", productId);
             using (var connection = _context.CreateConnection())
             {
-                return await connection.QuerySingleAsync<bool>(query, parameters);
+                return await connection.QuerySingleOrDefaultAsync<bool?>(query, parameters);
             }
         }
 
-        public async Task<bool> DeleteProductAsync(int productId)
+        public async Task<bool?> DeleteProductAsync(int productId)
         {
-            const string query = "DELETE FROM Product WHERE ProductID = @productId";
+            const string query = """
+                DECLARE @Changed TABLE (WasDealOfTheDay bit NOT NULL);
+                DELETE FROM Product
+                OUTPUT ISNULL(DELETED.DealOfTheDay, 0) INTO @Changed
+                WHERE ProductID = @productId;
+                SELECT WasDealOfTheDay FROM @Changed;
+                """;
             using (var connection = _context.CreateConnection())
             {
-                return await connection.ExecuteAsync(query, new { productId }) > 0;
+                return await connection.QuerySingleOrDefaultAsync<bool?>(query, new { productId });
+            }
+        }
+
+        public async Task<List<ResultProductAdvertByEmployeeDto>> GetProductsByEmployeeIdAsync(int employeeId)
+        {
+            const string query = $"""
+                SELECT p.ProductID, p.Title, p.Price, p.Address, p.City, p.District, c.CategoryName, p.[Type], 
+                p.CoverImage, p.DealOfTheDay, p.AdvertDate, p.EmployeeID AS EmployeeId, c.CategoryName
+                FROM Product p 
+                INNER JOIN Category c ON p.ProductCategory = c.CategoryID
+                INNER JOIN Employee e ON p.EmployeeID = e.EmployeeID
+                WHERE p.EmployeeID = @employeeId
+                ORDER BY p.AdvertDate DESC, p.ProductID DESC;
+                """;
+
+            var parameters = new DynamicParameters();
+            parameters.Add(@"employeeId", employeeId);
+            using (var connection = _context.CreateConnection())
+            {
+                var products = await connection.QueryAsync<ResultProductAdvertByEmployeeDto>(query, parameters);
+                return products.ToList();
             }
         }
     }

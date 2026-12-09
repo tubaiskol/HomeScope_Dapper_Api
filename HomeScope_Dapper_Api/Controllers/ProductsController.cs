@@ -1,5 +1,6 @@
 ﻿using HomeScope_Dapper_Api.DTOs.ProductDTOs;
 using HomeScope_Dapper_Api.Repositories.CategoryRepository;
+using HomeScope_Dapper_Api.Hubs;
 using HomeScope_Dapper_Api.Repositories.ProductRepository;
 using HomeScope_Dapper_Api.Repositories.StatisticsRepository;
 using Microsoft.AspNetCore.Http;
@@ -14,13 +15,15 @@ namespace HomeScope_Dapper_Api.Controllers
         private readonly IProductRepository _productRepository;
         private readonly IStatisticsRepository _statisticsRepository;
         private readonly ICategoryRepository _categoryRepository;
+        private readonly LiveNotifications _notifications;
 
         public ProductsController(IProductRepository productRepository, IStatisticsRepository statisticsRepository,
-            ICategoryRepository categoryRepository)
+            ICategoryRepository categoryRepository, LiveNotifications notifications)
         {
             _productRepository = productRepository;
             _statisticsRepository = statisticsRepository;
             _categoryRepository = categoryRepository;
+            _notifications = notifications;
         }
 
         [HttpGet]
@@ -39,6 +42,7 @@ namespace HomeScope_Dapper_Api.Controllers
             }
 
             await _productRepository.CreateProductAsync(createProductDto);
+            await _notifications.ProductsChangedAsync(createProductDto.DealOfTheDay);
             return Ok("Product created successfully.");
         }
 
@@ -54,6 +58,17 @@ namespace HomeScope_Dapper_Api.Controllers
         {
             var products = await _statisticsRepository.GetLatestProductsAsync();
             return Ok(products);
+        }
+
+        [HttpGet("deals")]
+        public Task<List<ResultProductWithCategoryDto>> GetDeals(CancellationToken cancellationToken)
+            => _productRepository.GetDealsAsync(cancellationToken);
+
+        [HttpGet("{productId:int}/with-category")]
+        public async Task<ActionResult<ResultProductWithCategoryDto>> GetProductWithCategory(int productId, CancellationToken cancellationToken)
+        {
+            var product = await _productRepository.GetProductWithCategoryByIdAsync(productId, cancellationToken);
+            return product is null ? NotFound() : Ok(product);
         }
 
         [HttpGet("{productId:int}")]
@@ -75,12 +90,13 @@ namespace HomeScope_Dapper_Api.Controllers
                 return ValidationProblem();
             }
 
-            var updated = await _productRepository.UpdateProductAsync(productId, updateProductDto);
-            if (!updated)
+            var wasDeal = await _productRepository.UpdateProductAsync(productId, updateProductDto);
+            if (wasDeal is null)
             {
                 return NotFound();
             }
 
+            await _notifications.ProductsChangedAsync(wasDeal.Value || updateProductDto.DealOfTheDay, productId);
             return NoContent();
         }
 
@@ -98,13 +114,21 @@ namespace HomeScope_Dapper_Api.Controllers
         [HttpDelete("{productId:int}")]
         public async Task<IActionResult> DeleteProduct(int productId)
         {
-            var deleted = await _productRepository.DeleteProductAsync(productId);
-            if (!deleted)
+            var wasDeal = await _productRepository.DeleteProductAsync(productId);
+            if (wasDeal is null)
             {
                 return NotFound();
             }
 
+            await _notifications.ProductsChangedAsync(wasDeal.Value, productId);
             return NoContent();
+        }
+
+        [HttpGet("by-employee/{employeeId:int}")]
+        public async Task<ActionResult<ResultProductAdvertByEmployeeDto>> ProductAdvertsListByEmployeeId(int employeeId)
+        {
+            var products = await _productRepository.GetProductsByEmployeeIdAsync(employeeId);
+            return Ok(products);
         }
     }
 }

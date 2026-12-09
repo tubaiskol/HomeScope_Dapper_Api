@@ -1,5 +1,6 @@
 ﻿using HomeScope_Dapper_Api.DTOs.ToDoListDTOs;
 using HomeScope_Dapper_Api.Repositories.ToDoListRepository;
+using HomeScope_Dapper_Api.Hubs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,7 +8,7 @@ namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ToDoListController(IToDoListRepository toDoListRepository) : ControllerBase
+    public class ToDoListController(IToDoListRepository toDoListRepository, LiveNotifications notifications) : ControllerBase
     {
         [HttpGet]
         public async Task<ActionResult<List<ResultToDoListDto>>> GetAllToDoLists()
@@ -35,6 +36,7 @@ namespace HomeScope_Dapper_Api.Controllers
         {
             toDoListDto.Description = toDoListDto.Description.Trim();
             await toDoListRepository.CreateToDoList(toDoListDto);
+            await notifications.TasksChangedAsync();
             return Ok("To-Do list created successfully.");
         }
 
@@ -57,7 +59,13 @@ namespace HomeScope_Dapper_Api.Controllers
             }
 
             var updated = await toDoListRepository.UpdateToDoList(toDoListId, updateToDoListDto);
-            return updated ? NoContent() : NotFound();
+            if (!updated)
+            {
+                return NotFound();
+            }
+
+            await notifications.TasksChangedAsync();
+            return NoContent();
         }
 
         [HttpDelete("{toDoListId:int}")]
@@ -66,7 +74,13 @@ namespace HomeScope_Dapper_Api.Controllers
         public async Task<IActionResult> DeleteToDoList(int toDoListId)
         {
             var deleted = await toDoListRepository.DeleteToDoList(toDoListId);
-            return deleted ? NoContent() : NotFound();
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            await notifications.TasksChangedAsync();
+            return NoContent();
         }
     }
 }

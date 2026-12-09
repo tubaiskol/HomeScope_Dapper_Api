@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using HomeScope_Dapper_Api.DTOs.ContactDTOs;
+using HomeScope_Dapper_Api.Hubs;
 using HomeScope_Dapper_Api.Repositories.ContactRepository;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,7 +8,7 @@ namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ContactController(IContactRepository contactRepository) : ControllerBase
+    public class ContactController(IContactRepository contactRepository, LiveNotifications notifications) : ControllerBase
     {
         [HttpGet]
         public async Task<ActionResult<List<ResultContactDto>>> GetAllContacts()
@@ -34,6 +35,7 @@ namespace HomeScope_Dapper_Api.Controllers
         public async Task<IActionResult> CreateContact(CreateContactDto contactDto)
         {
             var contactId = await contactRepository.CreateContactAsync(contactDto);
+            await notifications.MessagesChangedAsync();
             return CreatedAtAction(nameof(GetContactById), new { contactId }, new { contactId });
         }
 
@@ -43,7 +45,13 @@ namespace HomeScope_Dapper_Api.Controllers
         public async Task<IActionResult> DeleteContact(int contactId)
         {
             var deleted = await contactRepository.DeleteContactAsync(contactId);
-            return deleted ? NoContent() : NotFound();
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            await notifications.MessagesChangedAsync();
+            return NoContent();
         }
     }
 }
