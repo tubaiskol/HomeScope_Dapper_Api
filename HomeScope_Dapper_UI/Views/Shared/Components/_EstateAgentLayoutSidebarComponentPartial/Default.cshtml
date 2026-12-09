@@ -1,0 +1,134 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"] as string;
+    var currentAction = ViewContext.RouteData.Values["action"] as string;
+
+    bool IsCurrent(string controller, string? action = null) =>
+        string.Equals(
+            currentController,
+            controller,
+            StringComparison.OrdinalIgnoreCase)
+        && (action == null
+            || string.Equals(
+                currentAction,
+                action,
+                StringComparison.OrdinalIgnoreCase));
+
+    var isDashboard = IsCurrent("AgentDashboard");
+    var isAddProperty = IsCurrent("AgentProduct", "CreateProduct");
+    var isInactiveAdverts = IsCurrent("MyAdverts", "Inactive");
+    var isMyAdverts = IsCurrent("MyAdverts") && !isInactiveAdverts;
+    var isMessages = IsCurrent("AgentMessages");
+    var isProfile = IsCurrent("AgentProfile");
+
+    var userName = User.Identity?.Name;
+    var displayName = string.IsNullOrWhiteSpace(userName)
+        ? "Agent"
+        : userName;
+}
+
+<div class="sidebar pe-4 pb-3">
+    <nav class="navbar bg-light navbar-light">
+
+        <a asp-area="EstateAgent"
+           asp-controller="AgentDashboard"
+           asp-action="Index"
+           class="navbar-brand mx-4 mb-3">
+            <h3 class="text-primary mb-0">
+                <i class="fa fa-home me-2" aria-hidden="true"></i>HomeScope
+            </h3>
+            <small class="text-muted">Agent Panel</small>
+        </a>
+
+        <div class="d-flex align-items-center ms-4 mb-4">
+            <img src="~/dashmin-1.0.0/img/user.jpg"
+                 alt="Profile photo"
+                 class="rounded-circle"
+                 style="width: 40px; height: 40px; object-fit: cover;" />
+
+            <div class="ms-3">
+                <h6 class="mb-0">@displayName</h6>
+                <span>Real Estate Agent</span>
+            </div>
+        </div>
+
+        <div class="navbar-nav w-100">
+
+            <a asp-area="EstateAgent"
+               asp-controller="AgentDashboard"
+               asp-action="Index"
+               class="nav-item nav-link @(isDashboard ? "active" : "")"
+               aria-current="@(isDashboard ? "page" : null)">
+                <i class="fa fa-tachometer-alt me-2" aria-hidden="true"></i>
+                Dashboard
+            </a>
+
+            <a asp-area="EstateAgent"
+               asp-controller="MyAdverts"
+               asp-action="Index"
+               class="nav-item nav-link @(isMyAdverts ? "active" : "")"
+               aria-current="@(isMyAdverts ? "page" : null)">
+                <i class="fa fa-home me-2" aria-hidden="true"></i>
+                My Adverts
+            </a>
+
+            <a asp-area="EstateAgent"
+               asp-controller="AgentProduct"
+               asp-action="CreateProduct"
+               class="nav-item nav-link @(isAddProperty ? "active" : "")"
+               aria-current="@(isAddProperty ? "page" : null)">
+                <i class="fa fa-plus-circle me-2" aria-hidden="true"></i>
+                Add Property
+            </a>
+
+            <a asp-area="EstateAgent"
+               asp-controller="MyAdverts"
+               asp-action="Inactive"
+               class="nav-item nav-link @(isInactiveAdverts ? "active" : "")"
+               aria-current="@(isInactiveAdverts ? "page" : null)">
+                <i class="fa fa-archive me-2" aria-hidden="true"></i>
+                Inactive Adverts
+            </a>
+
+            <a asp-area="EstateAgent"
+               asp-controller="AgentMessages"
+               asp-action="Index"
+               class="nav-item nav-link @(isMessages ? "active" : "")"
+               aria-current="@(isMessages ? "page" : null)">
+                <i class="fa fa-envelope me-2" aria-hidden="true"></i>
+                Messages
+            </a>
+
+            <a asp-area="EstateAgent"
+               asp-controller="AgentProfile"
+               asp-action="Index"
+               class="nav-item nav-link @(isProfile ? "active" : "")"
+               aria-current="@(isProfile ? "page" : null)">
+                <i class="fa fa-user-circle me-2" aria-hidden="true"></i>
+                My Profile
+            </a>
+
+            <a asp-area=""
+               asp-controller="Default"
+               asp-action="Index"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="nav-item nav-link">
+                <i class="fa fa-globe me-2" aria-hidden="true"></i>
+                Go to Website
+            </a>
+
+            <form asp-area=""
+                  asp-controller="Login"
+                  asp-action="Logout"
+                  method="post"
+                  class="m-0">
+                <button type="submit"
+                        class="nav-item nav-link border-0 bg-transparent w-100 text-start">
+                    <i class="fa fa-sign-out-alt me-2" aria-hidden="true"></i>
+                    Log Out
+                </button>
+            </form>
+
+        </div>
+    </nav>
+</div>
