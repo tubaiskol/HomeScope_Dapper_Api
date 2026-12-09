@@ -10,7 +10,7 @@
                 @foreach(var item in Model)
                 {
                     <div class="col-lg-4 col-md-6 mb-4">
-                        <a href="property-single.html">
+                        <a asp-controller="Property" asp-action="Details" asp-route-id="@item.ProductId">
                             <div class="box16">
                                 <div class="rentext-listing-category">
                                     <span>@item.Type</span><span>@item.CategoryName</span>

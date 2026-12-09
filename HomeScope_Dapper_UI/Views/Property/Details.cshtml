@@ -1,0 +1,18 @@
+@model ResultProductDto
+
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/Shared/_DefaultLayout.cshtml";
+}
+
+<main class="container py-5">
+    <a asp-controller="Default" asp-action="Index" asp-fragment="locations" class="btn btn-outline-primary mb-4">Back to listings</a>
+    <div data-live-url="@Url.Action("DetailsContent", "Property", new { id = Model.ProductId })"
+         data-live-event="ProductChanged" data-live-subscribe="SubscribeProduct" data-live-product-id="@Model.ProductId">
+        <partial name="_PropertyDetails" model="Model" />
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_LiveUpdateScripts" />
+}

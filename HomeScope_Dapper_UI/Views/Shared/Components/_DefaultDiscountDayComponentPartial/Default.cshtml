@@ -1,4 +1,4 @@
-﻿@model List<ResultProductDto>
+﻿@model List<ResultProductDto>?
 
 <style>
     .w3l-news .deal-card {
@@ -50,32 +50,10 @@
     <section id="grids5-block" class="py-5">
         <div class="container py-lg-5 py-md-4 py-2">
             <h3 class="title-big text-center">Today’s Property Deals</h3>
-            @if (Model.Count == 0)
-            {
-                <p class="text-center text-muted mt-4">There are no property deals available today.</p>
-            }
-            else
-            {
-                <div class="row mt-lg-5 mt-4 pt-3 justify-content-center align-items-stretch">
-                    @foreach (var product in Model)
-                    {
-                        <div class="col-lg-4 col-md-6 mt-4">
-                            <div class="grids5-info deal-card h-100 d-flex flex-column">
-                                <div class="deal-image-frame">
-                                    <span class="badge bg-warning text-dark deal-badge">Deal of the day</span>
-                                    <img src="@product.CoverImage" alt="@product.Title" class="img-fluid news-image deal-image" />
-                                </div>
-                                <div class="blog-info deal-info">
-                                    <span class="category">@product.CategoryName · @product.Type</span>
-                                    <h4>@product.Title</h4>
-                                    <p>@product.Address, @product.District, @product.City</p>
-                                    <p class="fw-bold">@product.Price.ToString("N2")</p>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                </div>
-            }
+            <div data-live-url="@Url.Action("Deals", "Default")"
+                 data-live-event="DealsChanged" data-live-subscribe="SubscribeDeals">
+                <partial name="~/Views/Default/_DealCards.cshtml" model="Model" />
+            </div>
         </div>
     </section>
 </div>

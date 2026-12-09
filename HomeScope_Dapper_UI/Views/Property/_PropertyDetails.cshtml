@@ -1,0 +1,37 @@
+@model ResultProductDto?
+@using System.Globalization
+
+@if (Model is null)
+{
+    <div class="alert alert-info" role="status">This property is no longer available.</div>
+}
+else
+{
+    var priceCulture = CultureInfo.GetCultureInfo("tr-TR");
+    var priceUnit = string.Equals(Model.Type?.Trim(), "For Rent", StringComparison.OrdinalIgnoreCase) ? "₺ / month" : "₺";
+    var location = string.Join(", ", new[] { Model.Address, Model.District, Model.City }
+        .Where(value => !string.IsNullOrWhiteSpace(value)));
+
+    <article class="row align-items-start">
+        @if (!string.IsNullOrWhiteSpace(Model.CoverImage))
+        {
+            <div class="col-lg-7 mb-4 mb-lg-0">
+                <img src="@Model.CoverImage" alt="@Model.Title" class="img-fluid w-100 rounded" />
+            </div>
+        }
+        <div class="col-lg">
+            <p class="mb-2">@Model.Type @if (!string.IsNullOrWhiteSpace(Model.CategoryName)) { <text>· @Model.CategoryName</text> }</p>
+            <h1 class="title-big mb-3">@Model.Title</h1>
+            <p class="h4 mb-3">@Model.Price.ToString("N2", priceCulture) <small>@priceUnit</small></p>
+            <p class="mb-3">@location</p>
+            @if (Model.AdvertDate is { } advertDate)
+            {
+                <p class="small text-muted">Listed <time datetime="@advertDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@advertDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)</time></p>
+            }
+            @if (Model.DealOfTheDay)
+            {
+                <span class="badge bg-warning text-dark">Deal of the day</span>
+            }
+        </div>
+    </article>
+}
