@@ -1,0 +1,19 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    ViewData["Title"] = "SignalR Test";
+    var apiBaseUrl = Configuration["AdminApi:BaseUrl"]!;
+    var hubUrl = new Uri(new Uri(apiBaseUrl), "/signalrHub");
+}
+
+<div class="alert alert-warning" role="status">
+    <div>Connection status: <span id="connstatus" data-hub-url="@hubUrl">Connecting</span></div>
+    <div class="small">Hub: <code>@hubUrl</code></div>
+    <div id="connection-error" class="small mt-2" hidden></div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/signalr-test.js" asp-append-version="true"></script>
+}
+ 

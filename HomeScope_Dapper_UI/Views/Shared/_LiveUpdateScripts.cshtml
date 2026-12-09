@@ -1,0 +1,9 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    var apiBaseUrl = Configuration["AdminApi:BaseUrl"]!.TrimEnd('/') + "/";
+    var hubUrl = new Uri(new Uri(apiBaseUrl), "../signalrHub");
+}
+
+<script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js" asp-append-version="true"></script>
+<script src="~/js/live-regions.js" data-hub-url="@hubUrl" asp-append-version="true"></script>

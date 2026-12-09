@@ -30,5 +30,11 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Default}/{action=Index}/{id?}");
 
+app.UseEndpoints(endpoints =>
+{
+    _ = endpoints.MapControllerRoute(
+        name: "areas",
+        pattern: "{area:exists}/{controller=Default}/{action=Index}/{id?}");
+});
 
 app.Run();
