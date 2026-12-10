@@ -25,9 +25,11 @@ namespace HomeScope_Dapper_Api.Hubs
                 ? Groups.AddToGroupAsync(Context.ConnectionId, ProductGroup(productId))
                 : throw new HubException("Invalid property ID.");
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
         public Task SubscribeMessages()
             => Groups.AddToGroupAsync(Context.ConnectionId, MessagesGroup);
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
         public Task SubscribeTasks()
             => Groups.AddToGroupAsync(Context.ConnectionId, TasksGroup);
 

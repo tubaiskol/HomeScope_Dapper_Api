@@ -4,9 +4,12 @@ using HomeScope_Dapper_Api.Hubs;
 using HomeScope_Dapper_Api.Repositories.ContactRepository;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
+    [Authorize(Roles = "Admin")]
     [ApiController]
     public class ContactController(IContactRepository contactRepository, LiveNotifications notifications) : ControllerBase
     {
@@ -30,6 +33,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return contact is null ? NotFound() : Ok(contact);
         }
 
+        [AllowAnonymous]
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateContact(CreateContactDto contactDto)

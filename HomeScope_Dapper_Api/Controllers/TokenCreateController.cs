@@ -3,9 +3,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Text;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
+    [Authorize(Roles = "Admin")]
     [ApiController]
     public class TokenCreateController(IConfiguration configuration) : ControllerBase
     {

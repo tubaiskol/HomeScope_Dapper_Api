@@ -4,9 +4,12 @@ using HomeScope_Dapper_Api.Hubs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
+    [Authorize(Roles = "Admin")]
     [ApiController]
     public class ToDoListController(IToDoListRepository toDoListRepository, LiveNotifications notifications) : ControllerBase
     {

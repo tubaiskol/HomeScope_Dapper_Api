@@ -3,6 +3,8 @@ using HomeScope_Dapper_Api.Repositories.WhoWeAreRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
@@ -23,6 +25,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(whoWeAre);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateWhoWeAre(CreateWhoWeAreDto whoWeAreDto)
         {
@@ -30,6 +33,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("WhoWeAre created successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{whoWeAreDetailId:int}")]
         public async Task<IActionResult> DeleteWhoWeAreById(int whoWeAreDetailId)
         {
@@ -37,6 +41,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("WhoWeAre deleted successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{whoWeAreDetailId:int}")]
         public async Task<IActionResult> UpdateWhoWeAre(int whoWeAreDetailId, UpdateWhoWeAreDto updateWhoWeAreDto)
         {

@@ -6,6 +6,8 @@ using HomeScope_Dapper_Api.Repositories.StatisticsRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
@@ -33,6 +35,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(products);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateProduct(CreateProductDto createProductDto)
         {
@@ -82,6 +85,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(product);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{productId:int}")]
         public async Task<IActionResult> UpdateProduct(int productId, UpdateProductDto updateProductDto)
         {
@@ -111,6 +115,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return false;
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{productId:int}")]
         public async Task<IActionResult> DeleteProduct(int productId)
         {

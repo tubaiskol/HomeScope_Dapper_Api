@@ -4,6 +4,8 @@ using HomeScope_Dapper_Api.Repositories.EmployeeRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
@@ -24,6 +26,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(employees);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateEmployee(CreateEmployeeDto employeeDto)
         {
@@ -31,6 +34,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Employee created successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{employeeId:int}")]
         public async Task<IActionResult> DeleteEmployee(int employeeId)
         {
@@ -38,6 +42,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Employee deleted successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{employeeId:int}")]
         public async Task<IActionResult> UpdateEmployee(int employeeId, UpdateEmployeeDto updateEmployeeDto)
         {

@@ -2,8 +2,11 @@ using HomeScope_Dapper_UI.DTOs.TestimonialDTOs;
 using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_UI.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class TestimonialsController(AdminApiClient apiClient) : Controller
     {
         public async Task<IActionResult> Index(CancellationToken cancellationToken)

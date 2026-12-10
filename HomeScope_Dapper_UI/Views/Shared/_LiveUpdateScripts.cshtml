@@ -6,4 +6,6 @@
 }
 
 <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js" asp-append-version="true"></script>
-<script src="~/js/live-regions.js" data-hub-url="@hubUrl" asp-append-version="true"></script>
+<script src="~/js/live-regions.js" data-hub-url="@hubUrl"
+        data-token-url="@(User.IsInRole("Admin") ? Url.Action("AccessToken", "Login", new { area = "" }) : null)"
+        asp-append-version="true"></script>

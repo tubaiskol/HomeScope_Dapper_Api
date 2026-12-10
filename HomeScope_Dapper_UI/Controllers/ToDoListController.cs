@@ -2,9 +2,12 @@ using HomeScope_Dapper_UI.DTOs.ToDoListDTOs;
 using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_UI.Controllers
 {
     [AutoValidateAntiforgeryToken]
+    [Authorize(Roles = "Admin")]
     public class ToDoListController(AdminApiClient apiClient) : Controller
     {
         private const string Endpoint = "ToDoList";

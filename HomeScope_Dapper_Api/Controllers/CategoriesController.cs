@@ -3,6 +3,8 @@ using HomeScope_Dapper_Api.Repositories.CategoryRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
@@ -23,6 +25,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(categories);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateCategory(CreateCategoryDto categoryDto)
         {
@@ -30,6 +33,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Category created successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{categoryId:int}")]
         public async Task<IActionResult> DeleteCategory(int categoryId)
         {
@@ -37,6 +41,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Category deleted successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{categoryId:int}")]
         public async Task<IActionResult> UpdateCategory(int categoryId, UpdateCategoryDto updateCategoryDto)
         {

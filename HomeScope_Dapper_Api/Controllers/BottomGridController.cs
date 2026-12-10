@@ -4,6 +4,8 @@ using HomeScope_Dapper_Api.Repositories.BottomGridRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
@@ -23,6 +25,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(bottomGrids);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateBottomGrid(CreateBottomGridDto bottomGridDto)
         {
@@ -30,6 +33,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Bottom grid created successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{bottomGridId:int}")]
         public async Task<IActionResult> DeleteBottomGrid(int bottomGridId)
         {
@@ -37,6 +41,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Bottom grid deleted successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{bottomGridId:int}")]
         public async Task<IActionResult> UpdateBottomGrid(int bottomGridId, UpdateBottomGridDto updateBottomGridDto)
         {

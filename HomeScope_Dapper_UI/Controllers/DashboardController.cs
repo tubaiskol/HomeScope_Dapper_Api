@@ -7,8 +7,11 @@ using HomeScope_Dapper_UI.Models;
 using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_UI.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class DashboardController(AdminApiClient apiClient) : Controller
     {
         public async Task<IActionResult> Index(CancellationToken cancellationToken)

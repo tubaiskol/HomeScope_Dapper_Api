@@ -3,6 +3,8 @@ using HomeScope_Dapper_Api.Repositories.ServiceRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
@@ -22,6 +24,7 @@ namespace HomeScope_Dapper_Api.Controllers
             var services = await _serviceRepository.GetAllServicesAsync();
             return Ok(services);
         }
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateService(CreateServiceDto createServiceDto)
         {
@@ -29,6 +32,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Service created successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{serviceId:int}")]
         public async Task<IActionResult> DeleteServiceById(int serviceId)
         {
@@ -36,6 +40,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Service deleted successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{serviceId:int}")]
         public async Task<IActionResult> UpdateService(int serviceId, UpdateServiceDto updateServiceDto)
         {

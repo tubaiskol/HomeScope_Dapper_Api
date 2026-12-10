@@ -5,6 +5,7 @@
     const clientWindow = window;
     const signalR = clientWindow.signalR;
     const hubUrl = document.currentScript instanceof HTMLScriptElement ? document.currentScript.dataset.hubUrl : null;
+    const tokenUrl = document.currentScript instanceof HTMLScriptElement ? document.currentScript.dataset.tokenUrl : null;
     const regions = /** @type {NodeListOf<HTMLElement>} */ (
         document.querySelectorAll("[data-live-url][data-live-event][data-live-subscribe]")
     );
@@ -14,7 +15,19 @@
 
     const deleteDialog = document.querySelector("dialog[data-admin-delete-dialog]");
     const connection = new signalR.HubConnectionBuilder()
-        .withUrl(hubUrl)
+        .withUrl(hubUrl, {
+            accessTokenFactory: async () => {
+                if (!tokenUrl) {
+                    return "";
+                }
+                const response = await fetch(tokenUrl, { credentials: "same-origin", cache: "no-store", redirect: "error" });
+                if (!response.ok) {
+                    throw new Error("Sign in again to receive live updates.");
+                }
+                const data = await response.json();
+                return data.token;
+            }
+        })
         .withAutomaticReconnect()
         .build();
     let submitting = false;

@@ -3,9 +3,12 @@ using HomeScope_Dapper_UI.DTOs.WhoWeAreDTOs;
 using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_UI.Controllers
 {
     [AutoValidateAntiforgeryToken]
+    [Authorize(Roles = "Admin")]
     public class WhoWeAreController(AdminApiClient apiClient) : Controller
     {
         private const string Endpoint = "WhoWeAre";

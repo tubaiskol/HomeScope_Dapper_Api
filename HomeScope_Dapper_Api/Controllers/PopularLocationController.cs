@@ -4,6 +4,8 @@ using HomeScope_Dapper_Api.Repositories.PopularLocationRepository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
@@ -22,6 +24,7 @@ namespace HomeScope_Dapper_Api.Controllers
             var popularLocations = await _popularLocationRepository.GetAllPopularLocationsAsync();
             return Ok(popularLocations);
         }
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreatePopularLocation(CreatePopularLocationDto popularLocationDto)
         {
@@ -29,6 +32,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Popular location created successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{locationId:int}")]
         public async Task<IActionResult> DeletePopularLocation(int locationId)
         {
@@ -36,6 +40,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Popular location deleted successfully.");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{locationId:int}")]
         public async Task<IActionResult> UpdatePopularLocation(int locationId, UpdatePopularLocationDto updatePopularLocationDto)
         {

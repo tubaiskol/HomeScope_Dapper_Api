@@ -5,9 +5,12 @@ using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_UI.Controllers
 {
     [AutoValidateAntiforgeryToken]
+    [Authorize(Roles = "Admin")]
     public class ProductController(AdminApiClient apiClient) : Controller
     {
         private const string ProductListEndpoint = "Products/with-category";
