@@ -3,4 +3,10 @@
     Layout = "~/Views/_MemberLayout.cshtml";
 }
 
-<h1>Profile</h1>
+<div class="container-fluid pt-4 px-4">
+    <h1 class="h3 mb-4">My account</h1>
+    <div class="bg-light rounded p-4">
+        <p class="mb-2"><strong>Username</strong> @User.Identity?.Name</p>
+        <p class="mb-0"><strong>Role</strong> @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</p>
+    </div>
+</div>

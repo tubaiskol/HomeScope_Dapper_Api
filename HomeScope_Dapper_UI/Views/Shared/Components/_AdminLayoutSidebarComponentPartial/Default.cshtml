@@ -21,7 +21,7 @@
                 <div class="bg-success rounded-circle border border-2 border-white position-absolute end-0 bottom-0 p-1"></div>
             </div>
             <div class="ms-3">
-                <h6 class="mb-0">Tuba İşkol</h6>
+                <h6 class="mb-0">@(User.Identity?.Name ?? "Account")</h6>
                 <span>Administrator</span>
             </div>
         </div>
@@ -48,7 +48,9 @@
             <a asp-controller="Testimonials" asp-action="Index" class="nav-item nav-link @(isTestimonials ? "active" : "")"
                aria-current="@(isTestimonials ? "page" : null)"><i class="fa fa-quote-left me-2" aria-hidden="true"></i>Testimonials</a>
             <a href="chart.html" class="nav-item nav-link"><i class="fa fa-cog me-2"></i>Settings</a>
-            <a href="chart.html" class="nav-item nav-link"><i class="fa fa-sign-out-alt me-2"></i>Log Out</a>
+            <form asp-area="" asp-controller="Login" asp-action="Logout" method="post">
+                <button type="submit" class="nav-item nav-link border-0 bg-transparent w-100 text-start"><i class="fa fa-sign-out-alt me-2"></i>Log Out</button>
+            </form>
             <div class="nav-item dropdown">
                 <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"><i class="fa fa-folder-open me-2"></i>Pages</a>
 

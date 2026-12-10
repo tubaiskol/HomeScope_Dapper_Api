@@ -37,6 +37,29 @@ namespace HomeScope_Dapper_UI.Services
             }
         }
 
+        public async Task<AdminApiResult<T>> PostResultAsync<T>(string endpoint, object data, CancellationToken cancellationToken) where T : class
+        {
+            try
+            {
+                using var response = await client.PostAsJsonAsync(endpoint, data, cancellationToken);
+                if (!response.IsSuccessStatusCode)
+                {
+                    return new(response.StatusCode, null, GetErrorMessage(response.StatusCode));
+                }
+
+                var value = await response.Content.ReadFromJsonAsync<T>(cancellationToken);
+                return value is null
+                    ? new(response.StatusCode, null, "The API returned no data.")
+                    : new(response.StatusCode, value);
+            }
+            catch (Exception exception) when (exception is HttpRequestException or JsonException or NotSupportedException ||
+                (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+            {
+                logger.LogWarning(exception, "Could not read the API response from {Endpoint}.", endpoint);
+                return new(null, null, "Could not reach the API. Try again.");
+            }
+        }
+
         public async Task<AdminApiResult> SendAsync(HttpMethod method, string endpoint, CancellationToken cancellationToken, object? data = null)
         {
             using var request = new HttpRequestMessage(method, endpoint);

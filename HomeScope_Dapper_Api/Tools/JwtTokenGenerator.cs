@@ -40,7 +40,10 @@ namespace HomeScope_Dapper_Api.Tools
                     signingCredentials: signingCredentials);
 
             var expireDateInTurkey = TimeZoneInfo.ConvertTime(new DateTimeOffset(expireDate), TurkeyTimeZone);
-            return new TokenResponseViewModel(tokenHandler.WriteToken(token), expireDateInTurkey);
+            return new TokenResponseViewModel(tokenHandler.WriteToken(token), expireDateInTurkey)
+            {
+                UserId = model.Id, UserName = model.UserName, Role = model.Role
+            };
         }
     }
 }

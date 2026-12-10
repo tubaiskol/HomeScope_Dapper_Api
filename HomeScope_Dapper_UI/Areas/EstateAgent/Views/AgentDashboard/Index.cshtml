@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Agent Dashboard";
+    Layout = "~/Areas/EstateAgent/Views/LayoutEstateAgent/Index.cshtml";
+}
+
+<div class="container-fluid pt-4 px-4">
+    <h1 class="h3 mb-4">Agent Dashboard</h1>
+    <div class="bg-light rounded p-4">
+        <h2 class="h5 mb-2">Welcome, @User.Identity?.Name</h2>
+        <p class="mb-0">Use the sidebar to access your agent tools.</p>
+    </div>
+</div>

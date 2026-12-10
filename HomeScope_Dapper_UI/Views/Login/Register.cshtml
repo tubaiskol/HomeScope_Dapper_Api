@@ -1,0 +1,42 @@
+@model HomeScope_Dapper_UI.Models.Auth.RegisterViewModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Create an account";
+}
+
+<h1 class="mb-4">Create an account</h1>
+<form asp-controller="Login" asp-action="Register" method="post">
+    <div asp-validation-summary="ModelOnly" class="mb-3" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" autocomplete="name" autofocus />
+        <span asp-validation-for="Name"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Email"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Username" class="form-label"></label>
+        <input asp-for="Username" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Username"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="password-help" />
+        <div id="password-help" class="form-text">Use 8–128 characters.</div>
+        <span asp-validation-for="Password"></span>
+    </div>
+    <div class="mb-4">
+        <label asp-for="ConfirmPassword" class="form-label"></label>
+        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword"></span>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">Create account</button>
+</form>
+<p class="text-center mt-4 mb-0">Already have an account? <a asp-controller="Login" asp-action="Index">Sign in</a></p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
