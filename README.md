@@ -48,6 +48,16 @@ The project is being developed as a hands-on exercise in backend development, SQ
 
 The MVC admin controllers use the shared `AdminApiClient` to call the API and handle request errors. API repositories execute SQL queries through Dapper and map results to DTOs.
 
+### Authentication
+
+The API validates JWT bearer tokens, including the signature, issuer, audience, and expiration. Registration and login use `POST /api/Login/register` and `POST /api/Login/login`. Passwords are stored as hashes in `AppUser.PasswordHash`; registration assigns the Member role.
+
+The MVC UI keeps the access token in its protected authentication cookie and sends it to the API through `ApiBearerTokenHandler`. Admin users land on the dashboard, Agents on `/EstateAgent/AgentDashboard`, and Members on the public homepage.
+
+Administrative writes, statistics, received messages, and tasks require the Admin role. Public listing and content reads, login, registration, and contact submission remain anonymous. SignalR task and message subscriptions also require Admin authentication; public listing subscriptions remain available without signing in.
+
+In Swagger, call the login endpoint, copy the returned token, and paste it into **Authorize**. Enter the token alone; Swagger adds the `Bearer` prefix. Missing or invalid tokens return `401`; an authenticated user without the required role receives `403`.
+
 ## API Overview
 
 | Resource | Route | Available operations |
@@ -101,7 +111,13 @@ Configure `ConnectionStrings:connection` in `HomeScope_Dapper_Api/appsettings.De
 
 Replace `YOUR_SERVER` with your SQL Server instance.
 
-### 4. Start both projects
+### 4. Configure the JWT signing key
+
+Create `HomeScope_Dapper_Api/appsettings.Local.json`, which is excluded from Git and loaded only in Development. Set `Jwt:SigningKey` to your private, randomly generated key of at least 32 UTF-8 bytes. Keep this key out of source control.
+
+For other environments, set the `Jwt__SigningKey` environment variable. The API refuses to start if the key is missing or too short. Token generation and validation use the same configured key.
+
+### 5. Start both projects
 
 In Visual Studio, open the solution's startup project settings, select **Multiple startup projects**, and set both `HomeScope_Dapper_Api` and `HomeScope_Dapper_UI` to **Start**. Use the **IIS Express** launch profiles for these addresses.
 
