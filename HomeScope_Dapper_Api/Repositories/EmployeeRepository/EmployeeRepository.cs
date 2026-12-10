@@ -15,7 +15,7 @@ namespace HomeScope_Dapper_Api.Repositories.EmployeeRepository
  
         public async Task CreateEmployee(CreateEmployeeDto employeeDto)
         {
-            string query = "insert into Employee (Name, Title, Mail, PhoneNumber, ImageUrl, Status) values (@name, @title, @mail, @phoneNumber, @imageUrl, @status)";
+            string query = "INSERT INTO Employee (Name, Title, Mail, PhoneNumber, ImageUrl, Status, UserID) VALUES (@name, @title, @mail, @phoneNumber, @imageUrl, @status, @userId)";
             var parameters = new DynamicParameters();
             parameters.Add(@"name", employeeDto.Name);
             parameters.Add(@"title", employeeDto.Title);
@@ -23,6 +23,7 @@ namespace HomeScope_Dapper_Api.Repositories.EmployeeRepository
             parameters.Add(@"phoneNumber", employeeDto.PhoneNumber);
             parameters.Add(@"imageUrl", employeeDto.ImageUrl);
             parameters.Add(@"status", true);
+            parameters.Add("userId", employeeDto.UserId);
             using (var connection = _context.CreateConnection())
             {
                 await connection.ExecuteAsync(query, parameters);
@@ -64,7 +65,7 @@ namespace HomeScope_Dapper_Api.Repositories.EmployeeRepository
 
         public async Task UpdateEmployee(int employeeId, UpdateEmployeeDto updateEmployeeDto)
         {
-            string query = "UPDATE Employee SET Name=@name, Title=@title, Mail=@mail, PhoneNumber=@phoneNumber, ImageUrl=@imageUrl, Status=@status WHERE EmployeeId=@employeeId";
+            string query = "UPDATE Employee SET Name=@name, Title=@title, Mail=@mail, PhoneNumber=@phoneNumber, ImageUrl=@imageUrl, Status=@status, UserID=@userId WHERE EmployeeId=@employeeId";
             var parameters = new DynamicParameters();
             parameters.Add("@employeeId", employeeId);
             parameters.Add("@name", updateEmployeeDto.Name);
@@ -73,6 +74,7 @@ namespace HomeScope_Dapper_Api.Repositories.EmployeeRepository
             parameters.Add("@phoneNumber", updateEmployeeDto.PhoneNumber);
             parameters.Add("@imageUrl", updateEmployeeDto.ImageUrl);
             parameters.Add("@status", updateEmployeeDto.Status);
+            parameters.Add("userId", updateEmployeeDto.UserId);
             using (var connection = _context.CreateConnection())
             {
                 await connection.ExecuteAsync(query, parameters);

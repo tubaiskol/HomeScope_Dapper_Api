@@ -18,6 +18,7 @@ namespace HomeScope_Dapper_Api.Controllers
             _serviceRepository = serviceRepository;
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAllServicesAsync()
         {
@@ -48,6 +49,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Service updated successfully.");
         }
 
+        [AllowAnonymous]
         [HttpGet("{serviceId:int}")]
         public async Task<IActionResult> GetServiceById(int serviceId)
         {

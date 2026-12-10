@@ -127,25 +127,19 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
             }
         }
 
-        public async Task<List<ResultProductAdvertByEmployeeDto>> GetProductsByEmployeeIdAsync(int employeeId)
+        public async Task<List<ResultProductAdvertByEmployeeDto>> GetProductsByUserIdAsync(int userId, CancellationToken cancellationToken)
         {
             const string query = $"""
-                SELECT p.ProductID, p.Title, p.Price, p.Address, p.City, p.District, c.CategoryName, p.[Type], 
-                p.CoverImage, p.DealOfTheDay, p.AdvertDate, p.EmployeeID AS EmployeeId, c.CategoryName
-                FROM Product p 
-                INNER JOIN Category c ON p.ProductCategory = c.CategoryID
-                INNER JOIN Employee e ON p.EmployeeID = e.EmployeeID
-                WHERE p.EmployeeID = @employeeId
-                ORDER BY p.AdvertDate DESC, p.ProductID DESC;
+                SELECT {ProductColumns}, p.EmployeeID AS EmployeeId
+                FROM Product p JOIN Category c ON p.ProductCategory = c.CategoryID
+                JOIN Employee e ON e.EmployeeID = p.EmployeeID
+                WHERE e.UserID = @userId AND e.Status = 1
+                ORDER BY p.AdvertDate DESC, p.ProductID DESC
                 """;
-
-            var parameters = new DynamicParameters();
-            parameters.Add(@"employeeId", employeeId);
-            using (var connection = _context.CreateConnection())
-            {
-                var products = await connection.QueryAsync<ResultProductAdvertByEmployeeDto>(query, parameters);
-                return products.ToList();
-            }
+            using var connection = _context.CreateConnection();
+            return (await connection.QueryAsync<ResultProductAdvertByEmployeeDto>(
+                new CommandDefinition(query, new { userId }, cancellationToken: cancellationToken))).AsList();
         }
+
     }
 }

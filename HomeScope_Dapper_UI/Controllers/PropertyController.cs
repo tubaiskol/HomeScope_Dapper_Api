@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     public class PropertyController(AdminApiClient apiClient) : Controller
     {
         [HttpGet("Property/Details/{id:int:min(1)}")]

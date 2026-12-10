@@ -2,12 +2,14 @@
 
 namespace HomeScope_Dapper_UI.Areas.EstateAgent.Controllers
 {
+    [Area("EstateAgent")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Agent")]
     public class AgentProfileController : Controller
     {
         [HttpGet]
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Index", "Profile", new { area = "" });
         }
     }
 }

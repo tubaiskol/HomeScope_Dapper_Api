@@ -18,6 +18,7 @@ namespace HomeScope_Dapper_Api.Controllers
             _bottomGridRepository = bottomGridRepository;
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAllBottomGrids()
         {
@@ -50,6 +51,7 @@ namespace HomeScope_Dapper_Api.Controllers
 
         }
 
+        [AllowAnonymous]
         [HttpGet("{bottomGridId:int}")]
         public async Task<IActionResult> GetBottomGridById(int bottomGridId)
         {

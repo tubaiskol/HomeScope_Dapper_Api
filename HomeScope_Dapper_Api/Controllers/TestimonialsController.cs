@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace HomeScope_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
@@ -16,6 +18,7 @@ namespace HomeScope_Dapper_Api.Controllers
         }
 
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAllTestimonials()
         {

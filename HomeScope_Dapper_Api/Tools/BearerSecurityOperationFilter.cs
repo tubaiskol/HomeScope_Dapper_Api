@@ -1,15 +1,17 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
+using Microsoft.Extensions.Options;
 
 namespace HomeScope_Dapper_Api.Tools;
 
-public class BearerSecurityOperationFilter : IOperationFilter
+public class BearerSecurityOperationFilter(IOptions<AuthorizationOptions> authorization) : IOperationFilter
 {
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
     {
         var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
-        if (metadata.OfType<IAllowAnonymous>().Any() || !metadata.OfType<IAuthorizeData>().Any())
+        if (metadata.OfType<IAllowAnonymous>().Any()
+            || (!metadata.OfType<IAuthorizeData>().Any() && authorization.Value.FallbackPolicy is null))
         {
             return;
         }

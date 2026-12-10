@@ -2,6 +2,8 @@
 {
     public class CreateEmployeeDto
     {
+        [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+        public int? UserId { get; set; }
         public string Name { get; set; }
         public string Title { get; set; }
         public string Mail { get; set; }

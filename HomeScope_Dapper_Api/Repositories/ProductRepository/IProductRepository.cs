@@ -12,6 +12,6 @@ namespace HomeScope_Dapper_Api.Repositories.ProductRepository
         Task CreateProductAsync(CreateProductDto createProductDto);
         Task<bool?> UpdateProductAsync(int productId, UpdateProductDto updateProductDto);
         Task<bool?> DeleteProductAsync(int productId);
-        Task<List<ResultProductAdvertByEmployeeDto>> GetProductsByEmployeeIdAsync(int employeeId);
+        Task<List<ResultProductAdvertByEmployeeDto>> GetProductsByUserIdAsync(int userId, CancellationToken cancellationToken);
     }
 }

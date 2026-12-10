@@ -18,6 +18,7 @@ namespace HomeScope_Dapper_Api.Controllers
         }
 
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAllWhoWeAre()
         {
@@ -49,6 +50,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("WhoWeAre updated successfully.");
         }
 
+        [AllowAnonymous]
         [HttpGet("{whoWeAreDetailId:int}")]
         public async Task<IActionResult> GetWhoWeAreById(int whoWeAreDetailId)
         {

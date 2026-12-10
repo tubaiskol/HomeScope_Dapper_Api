@@ -4,6 +4,7 @@ using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Mvc;
 
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
@@ -20,11 +21,16 @@ namespace HomeScope_Dapper_UI.Controllers
         }
 
         [HttpGet]
-        public IActionResult CreateEmployee() => View();
+        public async Task<IActionResult> CreateEmployee(CancellationToken cancellationToken)
+        {
+            await LoadAgentAccounts(cancellationToken);
+            return View();
+        }
 
         [HttpPost]
         public async Task<IActionResult> CreateEmployee(CreateEmployeeDto model, CancellationToken cancellationToken)
         {
+            await LoadAgentAccounts(cancellationToken);
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -55,6 +61,7 @@ namespace HomeScope_Dapper_UI.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateEmployee(int employeeId, CancellationToken cancellationToken)
         {
+            await LoadAgentAccounts(cancellationToken);
             var result = await apiClient.GetResultAsync<UpdateEmployeeDto>($"{Endpoint}/{employeeId}", cancellationToken);
             if (result.StatusCode == HttpStatusCode.NotFound)
             {
@@ -67,6 +74,7 @@ namespace HomeScope_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateEmployee(UpdateEmployeeDto model, CancellationToken cancellationToken)
         {
+            await LoadAgentAccounts(cancellationToken);
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -80,6 +88,12 @@ namespace HomeScope_Dapper_UI.Controllers
 
             result.AddErrorsTo(ModelState);
             return View(model);
+        }
+
+        private async Task LoadAgentAccounts(CancellationToken cancellationToken)
+        {
+            var accounts = await apiClient.GetAsync<List<AgentAccountDto>>("Employees/agent-accounts", cancellationToken);
+            ViewBag.AgentAccounts = new SelectList(accounts ?? [], "UserId", "UserName");
         }
     }
 }

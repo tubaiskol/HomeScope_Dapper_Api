@@ -57,7 +57,7 @@
                     }
                     else
                     {
-                        <span class="nav-link">@User.Identity.Name</span>
+                        <a asp-area="" asp-controller="Profile" asp-action="Index" class="nav-link">@User.Identity.Name</a>
                     }
                     <form asp-area="" asp-controller="Login" asp-action="Logout" method="post">
                         <button type="submit" class="btn btn-link">Sign out</button>

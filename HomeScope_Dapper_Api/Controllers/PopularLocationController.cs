@@ -18,6 +18,7 @@ namespace HomeScope_Dapper_Api.Controllers
             _popularLocationRepository = popularLocationRepository;
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAllPopularLocations()
         {
@@ -48,6 +49,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return NoContent();
 
         }
+        [AllowAnonymous]
         [HttpGet("{locationId:int}")]
         public async Task<IActionResult> GetPopularLocationById(int locationId)
         {

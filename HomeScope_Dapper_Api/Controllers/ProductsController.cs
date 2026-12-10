@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 using Microsoft.AspNetCore.Authorization;
+using HomeScope_Dapper_Api.Services;
+using HomeScope_Dapper_Api.Repositories.UserRepository;
 
 namespace HomeScope_Dapper_Api.Controllers
 {
@@ -18,16 +20,21 @@ namespace HomeScope_Dapper_Api.Controllers
         private readonly IStatisticsRepository _statisticsRepository;
         private readonly ICategoryRepository _categoryRepository;
         private readonly LiveNotifications _notifications;
+        private readonly IUserRepository _users;
+        private readonly ICurrentUserService _currentUser;
 
         public ProductsController(IProductRepository productRepository, IStatisticsRepository statisticsRepository,
-            ICategoryRepository categoryRepository, LiveNotifications notifications)
+            ICategoryRepository categoryRepository, LiveNotifications notifications, IUserRepository users, ICurrentUserService currentUser)
         {
             _productRepository = productRepository;
             _statisticsRepository = statisticsRepository;
             _categoryRepository = categoryRepository;
             _notifications = notifications;
+            _users = users;
+            _currentUser = currentUser;
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAllProducts()
         {
@@ -49,6 +56,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok("Product created successfully.");
         }
 
+        [AllowAnonymous]
         [HttpGet("with-category")]
         public async Task<IActionResult> GetAllProductsWithCategory()
         {
@@ -56,6 +64,7 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(productsWithCategory);
         }
 
+        [AllowAnonymous]
         [HttpGet("last-5-product-list")]
         public async Task<ActionResult<List<ResultProductWithCategoryDto>>> GetLatestProducts()
         {
@@ -63,10 +72,12 @@ namespace HomeScope_Dapper_Api.Controllers
             return Ok(products);
         }
 
+        [AllowAnonymous]
         [HttpGet("deals")]
         public Task<List<ResultProductWithCategoryDto>> GetDeals(CancellationToken cancellationToken)
             => _productRepository.GetDealsAsync(cancellationToken);
 
+        [AllowAnonymous]
         [HttpGet("{productId:int}/with-category")]
         public async Task<ActionResult<ResultProductWithCategoryDto>> GetProductWithCategory(int productId, CancellationToken cancellationToken)
         {
@@ -129,10 +140,20 @@ namespace HomeScope_Dapper_Api.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Agent")]
+        [HttpGet("mine")]
         [HttpGet("by-employee/{employeeId:int}")]
-        public async Task<ActionResult<ResultProductAdvertByEmployeeDto>> ProductAdvertsListByEmployeeId(int employeeId)
+        public async Task<ActionResult<List<ResultProductAdvertByEmployeeDto>>> ProductAdvertsListByEmployeeId(
+            [FromRoute] int? employeeId, [FromQuery(Name = "employeeId")] int? queryEmployeeId, CancellationToken cancellationToken)
         {
-            var products = await _productRepository.GetProductsByEmployeeIdAsync(employeeId);
+            if (_currentUser.UserId is not { } userId)
+                return Unauthorized();
+            var ownEmployeeId = await _users.GetEmployeeIdAsync(userId, cancellationToken);
+            if (ownEmployeeId is null || (employeeId.HasValue && employeeId.Value != ownEmployeeId.Value)
+                || (queryEmployeeId.HasValue && queryEmployeeId.Value != ownEmployeeId.Value))
+                return Forbid();
+
+            var products = await _productRepository.GetProductsByUserIdAsync(userId, cancellationToken);
             return Ok(products);
         }
     }

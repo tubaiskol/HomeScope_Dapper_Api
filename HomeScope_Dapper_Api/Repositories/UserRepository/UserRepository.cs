@@ -9,6 +9,37 @@ namespace HomeScope_Dapper_Api.Repositories.UserRepository
 {
     public class UserRepository(Context context) : IUserRepository
     {
+        public async Task<AccountProfileDto?> GetProfileAsync(int userId, CancellationToken cancellationToken)
+        {
+            const string query = """
+                SELECT u.UserID AS UserId, u.UserName, u.Name, u.Email, r.RoleName AS Role
+                FROM AppUser u JOIN AppRole r ON u.UserRole = r.RoleID
+                WHERE u.UserID = @userId
+                """;
+            using var connection = context.CreateConnection();
+            return await connection.QuerySingleOrDefaultAsync<AccountProfileDto>(
+                new CommandDefinition(query, new { userId }, cancellationToken: cancellationToken));
+        }
+
+        public async Task<int?> GetEmployeeIdAsync(int userId, CancellationToken cancellationToken)
+        {
+            const string query = "SELECT EmployeeID FROM Employee WHERE UserID = @userId AND Status = 1";
+            using var connection = context.CreateConnection();
+            return await connection.QuerySingleOrDefaultAsync<int?>(
+                new CommandDefinition(query, new { userId }, cancellationToken: cancellationToken));
+        }
+
+        public async Task<List<HomeScope_Dapper_Api.DTOs.EmployeeDTOs.AgentAccountDto>> GetAgentAccountsAsync(CancellationToken cancellationToken)
+        {
+            const string query = """
+                SELECT u.UserID AS UserId, u.UserName FROM AppUser u
+                JOIN AppRole r ON r.RoleID = u.UserRole WHERE r.RoleName = 'Agent' ORDER BY u.UserName
+                """;
+            using var connection = context.CreateConnection();
+            return (await connection.QueryAsync<HomeScope_Dapper_Api.DTOs.EmployeeDTOs.AgentAccountDto>(
+                new CommandDefinition(query, cancellationToken: cancellationToken))).AsList();
+        }
+
         public async Task<AppUser?> FindByUsernameAsync(string username, CancellationToken cancellationToken)
         {
             const string query = """

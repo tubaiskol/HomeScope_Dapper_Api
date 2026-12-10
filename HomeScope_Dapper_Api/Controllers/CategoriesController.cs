@@ -18,6 +18,7 @@ namespace HomeScope_Dapper_Api.Controllers
         }
 
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAllCategories()
         {
@@ -50,6 +51,7 @@ namespace HomeScope_Dapper_Api.Controllers
 
         }
 
+        [AllowAnonymous]
         [HttpGet("{categoryId:int}")]
         public async Task<IActionResult> GetCategoryById(int categoryId)
         {

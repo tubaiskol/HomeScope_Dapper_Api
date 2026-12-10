@@ -4,6 +4,7 @@ using System.Diagnostics;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     public class HomeController : Controller
     {
         public IActionResult Index()

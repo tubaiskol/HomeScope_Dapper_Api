@@ -5,8 +5,10 @@ using HomeScope_Dapper_UI.Services;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     public class DefaultController(AdminApiClient apiClient) : Controller
     {
+        [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Index()
         {
             return View();

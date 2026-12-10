@@ -6,26 +6,17 @@ using Microsoft.AspNetCore.Mvc;
 namespace HomeScope_Dapper_UI.Areas.EstateAgent.Controllers
 {
     [Area("EstateAgent")]
-    public class MyAdvertsController : Controller
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Agent")]
+    public class MyAdvertsController(AdminApiClient apiClient) : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-        public MyAdvertsController(IHttpClientFactory httpClientFactory)
+        public async Task<IActionResult> Index(int? employeeId, CancellationToken cancellationToken)
         {
-            _httpClientFactory = httpClientFactory;
-        }
-
-        public async Task<IActionResult> Index(int employeeId)
-        {
-            employeeId = 1; // Replace with the actual employee ID you want to use
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"https://localhost:44311/api/Products/by-employee/{employeeId}");
-            if (response.IsSuccessStatusCode)
-            {
-                var jsondata = await response.Content.ReadAsStringAsync();
-                var adverts = await response.Content.ReadFromJsonAsync<List<ResultProductAdvertByEmployeeDto>>();
-                return View(adverts);
-            }
-                return View();
+            var endpoint = employeeId.HasValue ? $"Products/by-employee/{employeeId.Value}" : "Products/mine";
+            var result = await apiClient.GetResultAsync<List<ResultProductAdvertByEmployeeDto>>(endpoint, cancellationToken);
+            if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized) return Unauthorized();
+            if (result.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                return StatusCode(403, "Access denied. Your account must be linked to your own active employee record.");
+            return result.Value is { } adverts ? View(adverts) : StatusCode(502);
         }
 
         public IActionResult Inactive()

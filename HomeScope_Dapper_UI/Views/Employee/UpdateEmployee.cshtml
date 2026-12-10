@@ -81,6 +81,14 @@
                         </select>
                     </div>
 
+                    <div class="mb-4">
+                        <label asp-for="UserId" class="form-label">Agent login account</label>
+                        <select asp-for="UserId" asp-items="ViewBag.AgentAccounts" class="form-select">
+                            <option value="">No account linked</option>
+                        </select>
+                        <span asp-validation-for="UserId" class="text-danger"></span>
+                    </div>
+
                     <button type="submit" class="btn btn-primary me-2">
                         Save Changes
                     </button>

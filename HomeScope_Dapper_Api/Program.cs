@@ -19,9 +19,14 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using HomeScope_Dapper_Api.Tools;
 using System.Text;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using HomeScope_Dapper_Api.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 if (builder.Environment.IsDevelopment())
 {
     builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true);
@@ -58,11 +63,31 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidIssuer = JwtDefault.ValidIssuer,
             ValidAudience = JwtDefault.ValidAudience,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
             NameClaimType = "Username",
             ClockSkew = TimeSpan.Zero
         };
         options.Events = new JwtBearerEvents
         {
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal!;
+                var currentUser = context.HttpContext.RequestServices.GetRequiredService<ICurrentUserService>();
+                if (principal.FindAll(ClaimTypes.Role).Count() != 1
+                    || currentUser.GetUserId(principal) is not { } userId)
+                {
+                    context.Fail("Invalid user identity.");
+                    return;
+                }
+                var users = context.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
+                var profile = await users.GetProfileAsync(userId, context.HttpContext.RequestAborted);
+                if (profile is null || profile.Role is not ("Admin" or "Agent" or "Member")
+                    || profile.Role != principal.FindFirstValue(ClaimTypes.Role)
+                    || profile.UserName != principal.Identity?.Name)
+                {
+                    context.Fail("The account or role is no longer valid. Sign in again.");
+                }
+            },
             OnMessageReceived = context =>
             {
                 // Browser WebSockets send the SignalR token in the query string.
@@ -75,7 +100,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options => options.FallbackPolicy = new AuthorizationPolicyBuilder()
+    .RequireAuthenticatedUser().RequireRole("Admin").Build());
 builder.Services.AddTransient<Context>();
 builder.Services.AddTransient<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
@@ -111,7 +137,7 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.UseSwagger();
@@ -126,6 +152,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapHub<SignalRHub>("/signalrHub", options => options.CloseOnAuthenticationExpiration = true);
+app.MapHub<SignalRHub>("/signalrHub", options => options.CloseOnAuthenticationExpiration = true).AllowAnonymous();
 
 app.Run();
