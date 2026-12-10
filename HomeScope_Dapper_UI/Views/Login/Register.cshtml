@@ -2,40 +2,54 @@
 @{
     Layout = "~/Views/Shared/_AuthLayout.cshtml";
     ViewData["Title"] = "Create an account";
+    ViewData["AuthPortal"] = "customer";
 }
 
-<h1 class="mb-4">Create an account</h1>
-<form asp-controller="Login" asp-action="Register" method="post">
-    <div asp-validation-summary="ModelOnly" class="mb-3" role="alert"></div>
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" autocomplete="name" autofocus />
-        <span asp-validation-for="Name"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Email" class="form-label"></label>
-        <input asp-for="Email" class="form-control" autocomplete="email" />
-        <span asp-validation-for="Email"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Username" class="form-label"></label>
-        <input asp-for="Username" class="form-control" autocomplete="username" />
-        <span asp-validation-for="Username"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Password" class="form-label"></label>
-        <input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="password-help" />
-        <div id="password-help" class="form-text">Use 8–128 characters.</div>
-        <span asp-validation-for="Password"></span>
-    </div>
-    <div class="mb-4">
-        <label asp-for="ConfirmPassword" class="form-label"></label>
-        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
-        <span asp-validation-for="ConfirmPassword"></span>
-    </div>
-    <button class="btn btn-primary w-100" type="submit">Create account</button>
-</form>
-<p class="text-center mt-4 mb-0">Already have an account? <a asp-controller="Login" asp-action="Index">Sign in</a></p>
+<section class="auth-card auth-card--register" aria-labelledby="auth-heading">
+    <partial name="_AuthCardHeader" model='@("Register")' />
+    <partial name="_AuthFeedback" />
+    <form asp-area="" asp-controller="Login" asp-action="Register" method="post" class="auth-form">
+        <div class="auth-fields">
+            <div class="auth-field">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control auth-input" autocomplete="name" placeholder="Enter your full name"
+                       aria-describedby="Name-error" data-auth-autofocus />
+                <span asp-validation-for="Name" id="Name-error"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="Username" class="form-label"></label>
+                <input asp-for="Username" class="form-control auth-input" autocomplete="username" placeholder="Enter your username" aria-describedby="Username-error" />
+                <span asp-validation-for="Username" id="Username-error"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="Email" class="form-label">Email address</label>
+                <input asp-for="Email" class="form-control auth-input" autocomplete="email" placeholder="you@example.com" aria-describedby="Email-error" />
+                <span asp-validation-for="Email" id="Email-error"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="Password" class="form-label"></label>
+                <div class="auth-password">
+                    <input asp-for="Password" class="form-control auth-input" autocomplete="new-password" placeholder="Create a password"
+                           aria-describedby="password-help Password-error" />
+                    <partial name="_AuthPasswordToggle" model='@("Password")' />
+                </div>
+                <div id="password-help" class="auth-help">Use at least 8 characters.</div>
+                <span asp-validation-for="Password" id="Password-error"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <div class="auth-password">
+                    <input asp-for="ConfirmPassword" class="form-control auth-input" autocomplete="new-password" placeholder="Re-enter your password"
+                           aria-describedby="ConfirmPassword-error" />
+                    <partial name="_AuthPasswordToggle" model='@("ConfirmPassword")' />
+                </div>
+                <span asp-validation-for="ConfirmPassword" id="ConfirmPassword-error"></span>
+            </div>
+        </div>
+        <partial name="_AuthSubmitButton" model='@("Create account")' />
+    </form>
+    <p class="auth-account-link">Already have an account? <a asp-area="" asp-controller="Login" asp-action="Index">Sign in</a></p>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -1,5 +1,7 @@
 @{
     Layout = null;
+    var portal = ViewData["AuthPortal"] as string ?? "customer";
+    var background = $"~/images/auth/{portal}-background.jpg";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -7,19 +9,35 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] | HomeScope</title>
+    <link rel="preload" href="~/fonts/auth/manrope-variable.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="@Url.Content(background)" as="image" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
 </head>
-<body>
-    <header class="container py-4">
-        <a asp-controller="Default" asp-action="Index" class="auth-brand text-decoration-none">HomeScope</a>
-    </header>
-    <main class="container pb-5">
-        <div class="auth-card mx-auto p-4 p-sm-5">
+<body class="auth-page auth-page--@portal">
+    <div class="auth-scene" aria-hidden="true"></div>
+    <div class="auth-shell">
+        <header class="auth-header">
+            <a asp-area="" asp-controller="Default" asp-action="Index" class="auth-brand" aria-label="HomeScope home">
+                <img src="~/images/auth/homescope-symbol.svg" width="36" height="36" alt="" />
+                <span>HomeScope</span>
+            </a>
+        </header>
+        @if (portal == "customer")
+        {
+            <section class="auth-story" aria-label="Find your next property">
+                <p class="auth-story__eyebrow">Residential <span aria-hidden="true">/</span> Commercial</p>
+                <h2>Find your kind<br />of place.</h2>
+                <p class="auth-story__description">Explore homes and commercial spaces<br class="auth-desktop-break" /> that fit what’s next for you.</p>
+            </section>
+        }
+        <main class="auth-main" id="main-content">
             @RenderBody()
-        </div>
-    </main>
+        </main>
+        <footer class="auth-footer">&copy; @DateTime.Now.Year HomeScope. All rights reserved.</footer>
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/auth.js" asp-append-version="true" defer></script>
 </body>
 </html>

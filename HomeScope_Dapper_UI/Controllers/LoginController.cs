@@ -12,22 +12,74 @@ using Microsoft.AspNetCore.Mvc;
 namespace HomeScope_Dapper_UI.Controllers
 {
     [AutoValidateAntiforgeryToken]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
     public class LoginController(AdminApiClient apiClient) : Controller
     {
+        [AllowAnonymous]
         [HttpGet("/Login")]
         public IActionResult Index(string? returnUrl)
-            => View(new LoginViewModel { ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null });
+            => LoginPage("Member", returnUrl);
 
+        [AllowAnonymous]
+        [HttpGet("/Admin/Login")]
+        public IActionResult Admin(string? returnUrl) => LoginPage("Admin", returnUrl);
+
+        [AllowAnonymous]
+        [HttpGet("/EstateAgent/Login")]
+        public IActionResult Agent(string? returnUrl) => LoginPage("Agent", returnUrl);
+
+        [AllowAnonymous]
         [HttpPost("/Login")]
-        public async Task<IActionResult> Index(LoginViewModel model, CancellationToken cancellationToken)
+        public Task<IActionResult> Index(LoginViewModel model, CancellationToken cancellationToken)
+            => SignInForPortal(model, "Member", cancellationToken);
+
+        [AllowAnonymous]
+        [HttpPost("/Admin/Login")]
+        public Task<IActionResult> Admin(LoginViewModel model, CancellationToken cancellationToken)
+            => SignInForPortal(model, "Admin", cancellationToken);
+
+        [AllowAnonymous]
+        [HttpPost("/EstateAgent/Login")]
+        public Task<IActionResult> Agent(LoginViewModel model, CancellationToken cancellationToken)
+            => SignInForPortal(model, "Agent", cancellationToken);
+
+        private IActionResult LoginPage(string role, string? returnUrl)
         {
+            if (User.Identity?.IsAuthenticated == true && User.IsInRole(role))
+                return RoleLandingPage(role);
+            return View("Index", new LoginViewModel
+            {
+                PortalRole = role,
+                ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null
+            });
+        }
+
+        private IActionResult RoleLandingPage(string role) => role switch
+        {
+            "Admin" => RedirectToAction("Index", "Dashboard", new { area = "" }),
+            "Agent" => RedirectToAction("Index", "AgentDashboard", new { area = "EstateAgent" }),
+            "Member" => RedirectToAction("Index", "Default", new { area = "" }),
+            _ => Forbid()
+        };
+
+        private async Task<IActionResult> SignInForPortal(LoginViewModel model, string requiredRole, CancellationToken cancellationToken)
+        {
+            model.PortalRole = requiredRole;
             if (ModelState.IsValid)
             {
                 var response = await apiClient.PostResultAsync<LoginTokenDto>("Login/login",
                     new { model.Username, model.Password }, cancellationToken);
                 if (response.Value is { } token && token.UserId > 0 && !string.IsNullOrEmpty(token.Token)
-                    && token.ExpireDate > DateTimeOffset.UtcNow)
+                    && token.ExpireDate > DateTimeOffset.UtcNow && (token.Role is "Admin" or "Agent" or "Member"))
                 {
+                    if (token.Role != requiredRole)
+                    {
+                        Response.StatusCode = StatusCodes.Status403Forbidden;
+                        ModelState.AddModelError(string.Empty, $"This account does not have access to the {requiredRole} sign-in area.");
+                        model.Password = string.Empty;
+                        ModelState.SetModelValue(nameof(model.Password), string.Empty, string.Empty);
+                        return View("Index", model);
+                    }
                     var claims = new[]
                     {
                         new Claim(ClaimTypes.NameIdentifier, token.UserId.ToString(CultureInfo.InvariantCulture)),
@@ -38,21 +90,7 @@ namespace HomeScope_Dapper_UI.Controllers
                     properties.StoreTokens([new AuthenticationToken { Name = "access_token", Value = token.Token }]);
                     await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
                         new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)), properties);
-                    if (token.Role == "Member")
-                    {
-                        return RedirectToAction("Index", "Default");
-                    }
-                    if (Url.IsLocalUrl(model.ReturnUrl))
-                    {
-                        return LocalRedirect(model.ReturnUrl!);
-                    }
-
-                    return token.Role switch
-                    {
-                        "Admin" => RedirectToAction("Index", "Dashboard"),
-                        "Agent" => RedirectToAction("Index", "AgentDashboard", new { area = "EstateAgent" }),
-                        _ => RedirectToAction("Index", "Default")
-                    };
+                    return RoleLandingPage(token.Role);
                 }
 
                 ModelState.AddModelError(string.Empty, response.StatusCode == HttpStatusCode.Unauthorized
@@ -62,15 +100,19 @@ namespace HomeScope_Dapper_UI.Controllers
 
             model.Password = string.Empty;
             ModelState.SetModelValue(nameof(model.Password), string.Empty, string.Empty);
-            return View(model);
+            return View("Index", model);
         }
 
+        [AllowAnonymous]
         [HttpGet("/Register")]
-        public IActionResult Register() => View(new RegisterViewModel());
+        public IActionResult Register() => User.IsInRole("Admin") || User.IsInRole("Agent")
+            ? Forbid() : View(new RegisterViewModel());
 
+        [AllowAnonymous]
         [HttpPost("/Register")]
         public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken cancellationToken)
         {
+            if (User.IsInRole("Admin") || User.IsInRole("Agent")) return Forbid();
             if (ModelState.IsValid)
             {
                 var response = await apiClient.SendAsync(HttpMethod.Post, "Login/register", cancellationToken,
@@ -107,11 +149,12 @@ namespace HomeScope_Dapper_UI.Controllers
             return string.IsNullOrEmpty(token) ? Unauthorized() : Ok(new { token });
         }
 
+        [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Default", new { area = "" });
         }
     }
 }

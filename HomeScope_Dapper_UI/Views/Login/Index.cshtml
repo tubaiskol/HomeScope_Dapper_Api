@@ -1,30 +1,47 @@
 @model HomeScope_Dapper_UI.Models.Auth.LoginViewModel
 @{
     Layout = "~/Views/Shared/_AuthLayout.cshtml";
-    ViewData["Title"] = "Sign in";
+    var title = Model.PortalRole switch
+    {
+        "Admin" => "Admin sign in",
+        "Agent" => "Agent sign in",
+        _ => "Member sign in"
+    };
+    var loginAction = Model.PortalRole switch { "Admin" => "Admin", "Agent" => "Agent", _ => "Index" };
+    var buttonText = Model.PortalRole switch { "Admin" => "Sign in to Admin Panel", "Agent" => "Sign in to Agent Portal", _ => "Sign in" };
+    ViewData["AuthPortal"] = Model.PortalRole switch { "Admin" => "admin", "Agent" => "agent", _ => "customer" };
+    ViewData["Title"] = title;
 }
 
-<h1 class="mb-4">Sign in</h1>
-@if (TempData["RegistrationSuccess"] is string message)
-{
-    <div class="alert alert-success" role="status">@message</div>
-}
-<form asp-controller="Login" asp-action="Index" method="post">
-    <input asp-for="ReturnUrl" type="hidden" />
-    <div asp-validation-summary="ModelOnly" class="mb-3" role="alert"></div>
-    <div class="mb-3">
-        <label asp-for="Username" class="form-label"></label>
-        <input asp-for="Username" class="form-control" autocomplete="username" autofocus />
-        <span asp-validation-for="Username"></span>
-    </div>
-    <div class="mb-4">
-        <label asp-for="Password" class="form-label"></label>
-        <input asp-for="Password" class="form-control" autocomplete="current-password" />
-        <span asp-validation-for="Password"></span>
-    </div>
-    <button class="btn btn-primary w-100" type="submit">Sign in</button>
-</form>
-<p class="text-center mt-4 mb-0">New to HomeScope? <a asp-controller="Login" asp-action="Register">Create an account</a></p>
+<section class="auth-card auth-card--login" aria-labelledby="auth-heading">
+    <partial name="_AuthCardHeader" model="Model.PortalRole" />
+    <partial name="_AuthFeedback" />
+    <form asp-area="" asp-controller="Login" asp-action="@loginAction" method="post" class="auth-form">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div class="auth-fields">
+            <div class="auth-field">
+                <label asp-for="Username" class="form-label"></label>
+                <input asp-for="Username" class="form-control auth-input" autocomplete="username" placeholder="Enter your username"
+                       aria-describedby="Username-error" data-auth-autofocus />
+                <span asp-validation-for="Username" id="Username-error"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="Password" class="form-label"></label>
+                <div class="auth-password">
+                    <input asp-for="Password" class="form-control auth-input" autocomplete="current-password" placeholder="Enter your password"
+                           aria-describedby="Password-error" />
+                    <partial name="_AuthPasswordToggle" model='@("Password")' />
+                </div>
+                <span asp-validation-for="Password" id="Password-error"></span>
+            </div>
+        </div>
+        <partial name="_AuthSubmitButton" model="buttonText" />
+    </form>
+    @if (Model.PortalRole == "Member")
+    {
+        <p class="auth-account-link">New to HomeScope? <a asp-area="" asp-controller="Login" asp-action="Register">Sign up</a></p>
+    }
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -10,5 +10,7 @@ namespace HomeScope_Dapper_UI.Models.Auth
         [Required, DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
         public string? ReturnUrl { get; set; }
+        [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+        public string PortalRole { get; set; } = "Member";
     }
 }
