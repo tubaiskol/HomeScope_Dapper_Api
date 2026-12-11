@@ -1,12 +1,24 @@
 @{
     ViewData["Title"] = "Agent Dashboard";
+    ViewData["PanelRedesign"] = true;
     Layout = "~/Areas/EstateAgent/Views/LayoutEstateAgent/Index.cshtml";
 }
-
-<div class="container-fluid pt-4 px-4">
-    <h1 class="h3 mb-4">Agent Dashboard</h1>
-    <div class="bg-light rounded p-4">
-        <h2 class="h5 mb-2">Welcome, @User.Identity?.Name</h2>
-        <p class="mb-0">Use the sidebar to access your agent tools.</p>
-    </div>
+<div class="panel-view" data-panel-design>
+    <div class="panel-page-heading"><div><p class="panel-eyebrow">Agent panel</p><h1>Agent Dashboard</h1></div></div>
+    <section class="panel-card panel-welcome" aria-labelledby="agent-welcome">
+        <span class="panel-kpi-icon"><partial name="_PanelIcon" model='@("user")' /></span>
+        <p class="panel-eyebrow">Your workspace</p>
+        <h2 id="agent-welcome">Welcome, @User.Identity?.Name</h2>
+        <p class="panel-description">Use the sidebar to access your agent tools, or choose a shortcut below.</p>
+    </section>
+        <div class="panel-shortcuts">
+            <a asp-area="EstateAgent" asp-controller="MyAdverts" asp-action="Index" class="panel-card panel-shortcut">
+                <span class="panel-kpi-icon"><partial name="_PanelIcon" model='@("home")' /></span>
+                <div><h3>My Adverts</h3><p>Review your own property adverts.</p></div><partial name="_PanelIcon" model='@("arrow")' />
+            </a>
+            <a asp-area="EstateAgent" asp-controller="AgentProduct" asp-action="CreateProduct" class="panel-card panel-shortcut">
+                <span class="panel-kpi-icon"><partial name="_PanelIcon" model='@("plus")' /></span>
+                <div><h3>Add Property</h3><p>Open your property workspace.</p></div><partial name="_PanelIcon" model='@("arrow")' />
+            </a>
+        </div>
 </div>

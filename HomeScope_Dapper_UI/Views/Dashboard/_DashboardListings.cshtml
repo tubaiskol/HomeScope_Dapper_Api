@@ -1,95 +1,47 @@
 @model DashboardListingsViewModel
 @using System.Globalization
-
 @{
-    var priceCulture = CultureInfo.GetCultureInfo("tr-TR");
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
 }
-
 @if (Model.Summary is not { } summary)
 {
-    <div class="alert alert-warning mb-0" role="status">
-        Listing statistics are temporarily unavailable. Refresh the page to try again.
-    </div>
+    <div class="alert alert-warning" role="status">Listing statistics are temporarily unavailable. Refresh the page to try again.</div>
 }
 else
 {
-    var summaryCards = new (string Label, string Value, string Icon)[]
-    {
-        ("Total listings", summary.ProductCount.ToString("N0"), "fa-home"),
-        ("Categories", summary.CategoryCount.ToString("N0"), "fa-list")
-    };
-
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-4 g-4">
-        @foreach (var card in summaryCards)
+    <div class="panel-kpis">
+        @foreach (var card in new[] { (Label: "Total Listings", Value: summary.ProductCount.ToString("N0"), Icon: "home"), (Label: "Categories", Value: summary.CategoryCount.ToString("N0"), Icon: "grid") })
         {
-            <div class="col">
-                <div class="bg-light rounded d-flex align-items-center gap-3 p-4 h-100">
-                    <i class="fa @card.Icon fa-2x text-primary" aria-hidden="true"></i>
-                    <div>
-                        <p class="mb-1">@card.Label</p>
-                        <p class="h5 mb-0">@card.Value</p>
-                    </div>
-                </div>
-            </div>
+            <section class="panel-card panel-kpi"><div class="panel-kpi-heading"><span class="panel-kpi-icon"><partial name="_PanelIcon" model="card.Icon" /></span><span>@card.Label</span></div><p class="panel-kpi-value">@card.Value</p></section>
         }
-        <partial name="_ListingPriceCards" model="summary" />
+        @foreach (var card in new[] { (Label: "Average Sale Price", Amount: summary.AverageSalePrice, Icon: "money", Rent: false), (Label: "Average Monthly Rent", Amount: summary.AverageMonthlyRent, Icon: "key", Rent: true) })
+        {
+            <section class="panel-card panel-kpi"><div class="panel-kpi-heading"><span class="panel-kpi-icon"><partial name="_PanelIcon" model="card.Icon" /></span><span>@card.Label</span></div>
+                <p class="panel-kpi-value">@(card.Amount is decimal amount ? amount.ToString("N2", culture) + " ₺" : "No data") @if(card.Rent) { <span class="panel-kpi-unit">/ month</span> }</p>
+            </section>
+        }
     </div>
 }
-
-<section class="bg-light rounded mt-4 p-4" aria-labelledby="latest-listings-heading">
-    <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
-        <h2 id="latest-listings-heading" class="h6 mb-0">Latest Listings</h2>
-        <a asp-controller="Product" asp-action="Index">Show All</a>
-    </div>
-
-    @if (Model.LatestProducts is null)
-    {
-        <div class="alert alert-warning mb-0" role="status">
-            Latest listings are temporarily unavailable. Refresh the page to try again.
-        </div>
-    }
+<section class="panel-card" aria-labelledby="latest-listings-heading">
+    <div class="panel-card-heading"><h2 id="latest-listings-heading">Latest Listings</h2><a asp-controller="Product" asp-action="Index" class="panel-link">Show All <partial name="_PanelIcon" model='@("arrow")' /></a></div>
+    @if (Model.LatestProducts is null) { <div class="panel-empty" role="status">Latest listings are temporarily unavailable. Refresh the page to try again.</div> }
     else
     {
-        <div class="table-responsive">
-            <table class="table align-middle table-hover mb-0" aria-labelledby="latest-listings-heading">
-                <thead>
-                    <tr class="text-dark">
-                        <th scope="col">ID</th>
-                        <th scope="col">Image</th>
-                        <th scope="col">Title</th>
-                        <th scope="col">Category</th>
-                        <th scope="col">Location</th>
-                        <th scope="col">Type</th>
-                        <th scope="col" class="text-end">Price</th>
-                    </tr>
-                </thead>
+        <div class="panel-table-wrap">
+            <table class="panel-table panel-listing-table panel-latest-table" role="table" aria-labelledby="latest-listings-heading">
+                <thead><tr><th class="listing-id" scope="col">ID</th><th class="listing-image" scope="col">Image</th><th class="listing-title" scope="col">Title</th><th class="listing-category" scope="col">Category</th><th class="listing-location" scope="col">Location</th><th class="listing-type" scope="col">Type</th><th class="listing-price" scope="col">Price</th></tr></thead>
                 <tbody>
-                    @if (Model.LatestProducts.Count == 0)
-                    {
-                        <tr>
-                            <td colspan="7" class="text-center py-4">No listings found.</td>
-                        </tr>
-                    }
+                    @if (Model.LatestProducts.Count == 0) { <tr><td colspan="7" class="panel-empty">No listings found.</td></tr> }
                     @foreach (var product in Model.LatestProducts)
                     {
+                        var rent = string.Equals(product.Type?.Trim(), "For Rent", StringComparison.OrdinalIgnoreCase);
                         <tr>
-                            <td>@product.ProductId</td>
-                            <td>
-                                @if (!string.IsNullOrWhiteSpace(product.CoverImage))
-                                {
-                                    <img src="@product.CoverImage" alt="@product.Title" class="rounded"
-                                         width="80" height="55" style="object-fit: cover;" loading="lazy" />
-                                }
-                                else
-                                {
-                                    <span class="text-muted small">No image</span>
-                                }
-                            </td>
-                            <td>@product.Title</td>
-                            <td>@(product.CategoryName ?? "—")</td>
-                            <td>@product.City / @product.District</td>
-                            <td class="text-nowrap">@product.Type</td>
-                            <td class="text-end text-nowrap">@product.Price.ToString("N2", priceCulture) ₺</td>
+                            <td class="listing-id">@product.ProductId</td>
+                            <td class="listing-image"><img src="@product.CoverImage" alt="@product.Title" class="panel-property-image" width="76" height="56" loading="lazy" /></td>
+                            <td class="listing-title"><partial name="_PanelListingSummary" model="@(new PanelListingSummaryViewModel(product.Title, product.CategoryName, product.City, product.District, null, product.ProductId, ShowAdvertDate: false))" /></td>
+                            <td class="listing-category">@product.CategoryName</td><td class="listing-location">@product.City / @product.District</td>
+                            <td class="listing-type"><span class="panel-badge @(rent ? "panel-badge-rent" : "panel-badge-sale")">@product.Type</span></td>
+                            <td class="listing-price">@product.Price.ToString("N2", culture) ₺ @if (rent) { <span class="panel-price-unit">/ month</span> }</td>
                         </tr>
                     }
                 </tbody>

@@ -1,187 +1,54 @@
-﻿@model ResultDashboardStatisticsDto
+@model ResultDashboardStatisticsDto
+@using System.Globalization
 @using System.Text.Json
-
 @{
     ViewData["Title"] = "Statistics";
+    ViewData["PanelRedesign"] = true;
     Layout = "~/Views/Admin/Index.cshtml";
-
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
     var topCategory = Model.CategoryStatistics.MaxBy(category => category.ProductCount);
-    var topCategoryShare = Model.ProductCount > 0 && topCategory is { ProductCount: > 0 }
-        ? ((decimal)topCategory.ProductCount / Model.ProductCount).ToString("P1")
-        : "—";
+    var topShare = Model.ProductCount > 0 && topCategory is { ProductCount: > 0 }
+        ? ((decimal)topCategory.ProductCount / Model.ProductCount).ToString("P1", culture) : "No data";
 }
-
-<div class="container-fluid pt-4 px-4">
-
-    <h6 class="mb-4">Statistics</h6>
-
-    <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
-        <partial name="_ListingPriceCards" model="Model" />
+<div class="panel-view" data-panel-design>
+    <div class="panel-page-heading"><h1>Statistics</h1></div>
+    <div class="panel-price-kpis">
+        @foreach (var price in new[] { (Label: "Average Sale Price", Value: Model.AverageSalePrice, Icon: "money", Rent: false), (Label: "Average Monthly Rent", Value: Model.AverageMonthlyRent, Icon: "key", Rent: true) })
+        {
+            <section class="panel-card panel-kpi panel-stat-price"><div class="panel-kpi-heading"><span class="panel-kpi-icon"><partial name="_PanelIcon" model="price.Icon" /></span><span>@price.Label</span></div>
+                <p class="panel-kpi-value">@(price.Value is decimal value ? value.ToString("N2", culture) + " ₺" : "No data") @if (price.Rent) { <span class="panel-kpi-unit">/ month</span> }</p>
+            </section>
+        }
     </div>
-
-    <div class="row g-4">
-        <!-- 1. Total Listings -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
-                <i class="fa fa-home fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Total Listings</p>
-                    <h5 class="mb-0">@Model.ProductCount</h5>
-                </div>
-            </div>
-        </div>
-
-        <!-- 2. Categories -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
-                <i class="fa fa-list fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Categories</p>
-                    <h5 class="mb-0">@Model.CategoryCount</h5>
-
-                    <div class="d-flex flex-wrap gap-1 mt-2">
-                        <span class="badge bg-success">
-                            Active: @Model.ActiveCategoryCount
-                        </span>
-                        <span class="badge bg-secondary">
-                            Inactive: @Model.InactiveCategoryCount
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. Apartment Listings -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
-                <i class="fa fa-building fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Apartment Listings</p>
-                    <h5 class="mb-0">@Model.ApartmentCount</h5>
-                </div>
-            </div>
-        </div>
-
-        <!-- 5. Top Employee -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
-                <i class="fa fa-user-tie fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Top Employee by Listings</p>
-                    <h5 class="mb-0 text-break">
-                        @Model.EmployeeWithMostProducts
-                    </h5>
-                </div>
-            </div>
-        </div>
-
-        <!-- 6. Top City -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
-                <i class="fa fa-map-marker-alt fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Top City</p>
-                    <h5 class="mb-0 text-break">
-                        @Model.CityWithMostProducts
-                    </h5>
-                </div>
-            </div>
-        </div>
-
-        <!-- 7. Listings in Top City -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
-                <i class="fa fa-chart-bar fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Listings in Top City</p>
-                    <h5 class="mb-0">
-                        @Model.CityWithMostProductsCount
-                    </h5>
-                </div>
-            </div>
-        </div>
-
-        <!-- 8. Top Category -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
-                <i class="fa fa-trophy fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Top Category</p>
-                    <h5 class="mb-0 text-break">
-                        @(topCategory is { ProductCount: > 0 } ? topCategory.CategoryName : "—")
-                    </h5>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center justify-content-between p-4 h-100">
-                <i class="fa fa-chart-pie fa-3x text-primary" aria-hidden="true"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Top Category Share</p>
-                    <h5 class="mb-0">@topCategoryShare</h5>
-                </div>
-            </div>
-        </div>
-
-        <!-- 9. Listings by Category -->
-        <div class="col-sm-12 col-xl-6">
-            <div class="bg-light rounded h-100 p-4">
-                <h6 class="mb-4">Listings by Category</h6>
-
-                <canvas id="category-chart"
-                        data-labels="@JsonSerializer.Serialize(Model.CategoryStatistics.Select(x => x.CategoryName))"
-                        data-values="@JsonSerializer.Serialize(Model.CategoryStatistics.Select(x => x.ProductCount))">
-                </canvas>
-            </div>
-        </div>
-
-        <!-- 10. Listings by Type -->
-        <div class="col-sm-12 col-xl-6">
-            <div class="bg-light rounded h-100 p-4">
-                <h6 class="mb-4">Listings by Type</h6>
-
-                <canvas id="listing-type-chart"
-                        data-labels="@JsonSerializer.Serialize(Model.ListingTypeStatistics.Select(x => x.Type))"
-                        data-values="@JsonSerializer.Serialize(Model.ListingTypeStatistics.Select(x => x.ProductCount))">
-                </canvas>
-            </div>
-        </div>
-
+    <div class="panel-stat-grid">
+        @foreach (var metric in new[] {
+            (Label: "Total Listings", Value: Model.ProductCount.ToString("N0", culture), Icon: "home"),
+            (Label: "Categories", Value: Model.CategoryCount.ToString("N0", culture), Icon: "grid"),
+            (Label: "Apartment Listings", Value: Model.ApartmentCount.ToString("N0", culture), Icon: "home"),
+            (Label: "Top Employee by Listings", Value: Model.EmployeeWithMostProducts ?? "No data", Icon: "user"),
+            (Label: "Top City", Value: Model.CityWithMostProducts ?? "No data", Icon: "pin"),
+            (Label: "Listings in Top City", Value: Model.CityWithMostProductsCount.ToString("N0", culture), Icon: "chart"),
+            (Label: "Top Category", Value: topCategory is { ProductCount: > 0 } ? topCategory.CategoryName : "No data", Icon: "tag"),
+            (Label: "Top Category Share", Value: topShare, Icon: "chart") })
+        {
+            <section class="panel-card panel-stat"><div class="panel-kpi-heading"><span class="panel-kpi-icon"><partial name="_PanelIcon" model="metric.Icon" /></span><span>@metric.Label</span></div><p class="panel-stat-value">@metric.Value</p>
+                @if (metric.Label == "Categories") { <p class="panel-stat-note"><span>Active: @Model.ActiveCategoryCount</span><span>Inactive: @Model.InactiveCategoryCount</span></p> }
+            </section>
+        }
+    </div>
+    <div class="panel-chart-grid">
+        <section class="panel-card panel-chart" aria-labelledby="category-chart-title">
+            <h2 id="category-chart-title">Listings by Category</h2>
+            <div class="panel-chart-canvas"><canvas id="category-chart" role="img" aria-labelledby="category-chart-title" aria-describedby="category-chart-values" data-labels="@JsonSerializer.Serialize(Model.CategoryStatistics.Select(x => x.CategoryName))" data-values="@JsonSerializer.Serialize(Model.CategoryStatistics.Select(x => x.ProductCount))"></canvas></div>
+            <table class="visually-hidden" id="category-chart-values"><caption>Listings by category</caption><tbody>@foreach(var item in Model.CategoryStatistics) { <tr><th scope="row">@item.CategoryName</th><td>@item.ProductCount</td></tr> }</tbody></table>
+            @if (Model.CategoryStatistics.Count == 0) { <p class="panel-description">No category data available.</p> }
+        </section>
+        <section class="panel-card panel-chart" aria-labelledby="type-chart-title">
+            <h2 id="type-chart-title">Listings by Type</h2>
+            <div class="panel-chart-canvas"><canvas id="listing-type-chart" role="img" aria-labelledby="type-chart-title" aria-describedby="type-chart-values" data-labels="@JsonSerializer.Serialize(Model.ListingTypeStatistics.Select(x => x.Type))" data-values="@JsonSerializer.Serialize(Model.ListingTypeStatistics.Select(x => x.ProductCount))"></canvas></div>
+            <table class="visually-hidden" id="type-chart-values"><caption>Listings by type</caption><tbody>@foreach(var item in Model.ListingTypeStatistics) { <tr><th scope="row">@item.Type</th><td>@item.ProductCount</td></tr> }</tbody></table>
+            @if (Model.ListingTypeStatistics.Count == 0) { <p class="panel-description">No listing type data available.</p> }
+        </section>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        function createListingChart(canvasId) {
-            const canvas = document.getElementById(canvasId);
-
-            if (!canvas) {
-                return;
-            }
-
-            const labels = JSON.parse(canvas.dataset.labels);
-            const values = JSON.parse(canvas.dataset.values);
-
-            new Chart(canvas.getContext("2d"), {
-                type: "bar",
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: "Listings",
-                        backgroundColor: "rgba(0, 156, 255, .7)",
-                        borderColor: "rgba(0, 156, 255, 1)",
-                        borderWidth: 1,
-                        data: values
-                    }]
-                },
-                options: {
-                    responsive: true
-                }
-            });
-        }
-
-        createListingChart("category-chart");
-        createListingChart("listing-type-chart");
-    </script>
-}
+@section Scripts { <script src="~/js/statistics-charts.js" asp-append-version="true" defer></script> }

@@ -1,37 +1,20 @@
-﻿@model DashboardViewModel
-
+@model DashboardViewModel
 @{
     Layout = "~/Views/Admin/Index.cshtml";
+    ViewData["PanelRedesign"] = true;
 }
-
-<div class="container-fluid pt-4 px-4">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <h1 class="h3 mb-0">Dashboard</h1>
-        <div class="d-flex flex-wrap gap-2">
-            <a asp-controller="Product" asp-action="Index" class="btn btn-primary">Manage listings</a>
-            <a asp-controller="Statistics" asp-action="Index" class="btn btn-outline-primary">View statistics</a>
-        </div>
+<div class="panel-view" data-panel-design>
+    <div class="panel-page-heading">
+        <div><p class="panel-eyebrow">Admin panel</p><h1>Dashboard</h1><p class="panel-description">Manage your listings and day-to-day work.</p></div>
+        <div class="panel-heading-actions"><a asp-controller="Product" asp-action="Index" class="btn btn-primary">Manage listings</a><a asp-controller="Statistics" asp-action="Index" class="btn btn-outline-primary">View statistics</a></div>
     </div>
-
-    <div class="row row-cols-1 row-cols-xl-3 g-4 mb-4">
-        <div class="col">
-            <partial name="_DashboardToDoList" model="Model" />
-        </div>
-        <div class="col" data-live-url="@Url.Action("Messages", "Dashboard")"
-             data-live-event="MessagesChanged" data-live-subscribe="SubscribeMessages">
+    <div class="panel-dashboard-widgets">
+        <partial name="_DashboardToDoList" model="Model" />
+        <section class="panel-card panel-widget" data-live-url="@Url.Action("Messages", "Dashboard")" data-live-event="MessagesChanged" data-live-subscribe="SubscribeMessages" aria-labelledby="dashboard-messages-heading">
             <partial name="_DashboardMessages" model="Model.LatestMessages" />
-        </div>
-        <div class="col">
-            <partial name="_DashboardTestimonials" model="Model" />
-        </div>
+        </section>
+        <partial name="_DashboardTestimonials" model="Model" />
     </div>
-
-    <div data-live-url="@Url.Action("Listings", "Dashboard")"
-         data-live-event="ProductsChanged" data-live-subscribe="SubscribeProducts">
-        <partial name="_DashboardListings" model="Model.Listings" />
-    </div>
+    <div data-live-url="@Url.Action("Listings", "Dashboard")" data-live-event="ProductsChanged" data-live-subscribe="SubscribeProducts"><partial name="_DashboardListings" model="Model.Listings" /></div>
 </div>
-
-@section Scripts {
-    <partial name="_LiveUpdateScripts" />
-}
+@section Scripts { <partial name="_LiveUpdateScripts" /> }

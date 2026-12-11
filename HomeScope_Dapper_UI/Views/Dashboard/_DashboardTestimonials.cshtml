@@ -1,36 +1,18 @@
 @model DashboardViewModel
-
-@{
-    var testimonials = Model.Testimonials;
-}
-
-<section class="bg-light rounded p-4 h-100" aria-labelledby="dashboard-testimonials-heading">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-        <h2 id="dashboard-testimonials-heading" class="h6 mb-0">Testimonials</h2>
-        <a asp-controller="Testimonials" asp-action="Index" class="btn btn-sm btn-outline-primary">See all testimonials</a>
-    </div>
-
-    @if (testimonials is null)
-    {
-        <p class="text-muted mb-0" role="status">Testimonials are temporarily unavailable.</p>
-    }
-    else if (testimonials.Count == 0)
-    {
-        <p class="text-muted mb-0">No testimonials yet.</p>
-    }
+<section class="panel-card panel-widget" aria-labelledby="dashboard-testimonials-heading">
+    <div class="panel-card-heading"><h2 id="dashboard-testimonials-heading">Testimonials</h2><a asp-controller="Testimonials" asp-action="Index" class="panel-link">See all testimonials <partial name="_PanelIcon" model='@("arrow")' /></a></div>
+    @if (Model.Testimonials is null) { <p class="panel-description">Testimonials are temporarily unavailable.</p> }
+    else if (Model.Testimonials.Count == 0) { <p class="panel-description">No testimonials yet.</p> }
     else
     {
-        <div class="@(testimonials.Count > 1 ? "owl-carousel testimonial-carousel" : "")">
-            @foreach (var testimonial in testimonials)
+        <div class="@(Model.Testimonials.Count > 1 ? "owl-carousel testimonial-carousel" : "")">
+            @foreach (var testimonial in Model.Testimonials)
             {
-                <div class="testimonial-item text-center">
-                    <span class="d-flex align-items-center justify-content-center rounded-circle bg-white text-primary mx-auto mb-4"
-                          style="width: 100px; height: 100px;" aria-hidden="true">
-                        <i class="fa fa-quote-left fa-2x"></i>
-                    </span>
-                    <h3 class="h5 mb-1 text-break">@testimonial.NameSurname</h3>
-                    <p class="text-break">@string.Join(" · ", new[] { testimonial.Title, testimonial.Profession }.Where(value => !string.IsNullOrWhiteSpace(value)))</p>
-                    <p class="mb-0 text-break">@testimonial.Comment</p>
+                <div class="panel-testimonial">
+                    <span class="panel-quote"><partial name="_PanelIcon" model='@("quote")' /></span>
+                    <h3>@testimonial.NameSurname</h3>
+                    <p class="profession">@string.Join(" · ", new[] { testimonial.Title, testimonial.Profession }.Where(value => !string.IsNullOrWhiteSpace(value)))</p>
+                    <p>@testimonial.Comment</p>
                 </div>
             }
         </div>
