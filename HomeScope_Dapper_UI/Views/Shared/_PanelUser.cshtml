@@ -1,0 +1,11 @@
+@{
+    var name = User.Identity?.Name ?? "Account";
+    var initials = string.Concat(name.Split(new[] { '.', ' ', '_', '-' }, StringSplitOptions.RemoveEmptyEntries)
+        .Take(2).Select(part => char.ToUpperInvariant(part[0])));
+    var role = User.IsInRole("Agent") ? "Real Estate Agent" : "Administrator";
+}
+<span class="panel-avatar" aria-hidden="true">@initials</span>
+<span class="panel-user-copy">
+    <span class="panel-user-name" title="@name">@name</span>
+    <span class="panel-user-role">@role</span>
+</span>

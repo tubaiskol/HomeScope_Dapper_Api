@@ -9,6 +9,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] | HomeScope</title>
+    @if (portal is "admin" or "agent")
+    {
+        <link href="~/homescope_admin_favicon.svg" rel="icon" type="image/svg+xml" sizes="any" asp-append-version="true" />
+    }
+    else
+    {
+        <link href="~/starter/assets/images/homescope-icon/favicon-homescope.svg" rel="icon" type="image/svg+xml" sizes="any" asp-append-version="true" />
+    }
     <link rel="preload" href="~/fonts/auth/manrope-variable.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="@Url.Content(background)" as="image" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />

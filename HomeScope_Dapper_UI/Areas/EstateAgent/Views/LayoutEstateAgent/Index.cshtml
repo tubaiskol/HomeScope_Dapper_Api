@@ -8,10 +8,8 @@
 
 @await Component.InvokeAsync("_AdminLayoutHeadComponentPartial")
 
-<body>
-    <div class="container-fluid position-relative bg-white d-flex p-0">
-
-        @await Component.InvokeAsync("_AdminLayoutSpinnerComponentPartial")
+<body class="panel-page" data-panel-role="agent">
+    <div class="position-relative d-flex p-0">
 
         @await Component.InvokeAsync("_EstateAgentLayoutSidebarComponentPartial")
 
@@ -19,7 +17,7 @@
 
             @await Component.InvokeAsync("_AdminLayoutNavbarComponentPartial")
 
-            @RenderBody()
+            <main class="panel-main">@RenderBody()</main>
 
             @await Component.InvokeAsync("_AdminLayoutFooterComponentPartial")
 
@@ -27,12 +25,13 @@
 
         <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
     </div>
+    <button type="button" class="panel-backdrop" data-panel-close aria-label="Close navigation"></button>
 
     <partial name="_AdminDeleteDialog" />
     <script src="~/js/admin-delete-dialog.js" asp-append-version="true"></script>
     @await Component.InvokeAsync("_AdminLayoutScriptComponentPartial")
+    @await RenderSectionAsync("Scripts", required: false)
 
 </body>
 </html>
-@await RenderSectionAsync("Scripts", required: false)
 

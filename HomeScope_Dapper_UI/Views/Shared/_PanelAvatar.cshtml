@@ -1,0 +1,8 @@
+@model HomeScope_Dapper_UI.Models.PanelAvatarViewModel
+@{
+    var initials = string.Concat((Model.Name ?? "").Split(new[] { '.', ' ', '_', '-' }, StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
+}
+<span class="panel-person-avatar" data-panel-avatar aria-hidden="true">
+    <span data-avatar-initials>@if (initials.Length > 0) { @initials } else { <partial name="_PanelIcon" model='@("user")' /> }</span>
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl)) { <img src="@Model.ImageUrl" width="48" height="48" alt="" data-avatar-image /> }
+</span>

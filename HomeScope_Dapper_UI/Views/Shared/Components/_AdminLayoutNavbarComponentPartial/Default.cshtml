@@ -1,89 +1,30 @@
-﻿<nav class="navbar navbar-expand bg-light navbar-light sticky-top px-4 py-0">
-    <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
-        <h2 class="text-primary mb-0"><i class="fa fa-hashtag"></i></h2>
-    </a>
-    <a href="#" class="sidebar-toggler flex-shrink-0">
-        <i class="fa fa-bars"></i>
-    </a>
-    <form class="d-none d-md-flex ms-4">
-        <input class="form-control border-0" type="search" placeholder="Search">
-    </form>
-    <div class="navbar-nav align-items-center ms-auto">
-        <div class="nav-item dropdown">
-            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                <i class="fa fa-envelope me-lg-2"></i>
-                <span class="d-none d-lg-inline-flex">Message</span>
-            </a>
-            <div class="dropdown-menu dropdown-menu-end bg-light border-0 rounded-0 rounded-bottom m-0">
-                <a href="#" class="dropdown-item">
-                    <div class="d-flex align-items-center">
-                        <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
-                        <div class="ms-2">
-                            <h6 class="fw-normal mb-0">Jhon send you a message</h6>
-                            <small>15 minutes ago</small>
-                        </div>
-                    </div>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="#" class="dropdown-item">
-                    <div class="d-flex align-items-center">
-                        <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
-                        <div class="ms-2">
-                            <h6 class="fw-normal mb-0">Jhon send you a message</h6>
-                            <small>15 minutes ago</small>
-                        </div>
-                    </div>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="#" class="dropdown-item">
-                    <div class="d-flex align-items-center">
-                        <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
-                        <div class="ms-2">
-                            <h6 class="fw-normal mb-0">Jhon send you a message</h6>
-                            <small>15 minutes ago</small>
-                        </div>
-                    </div>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="#" class="dropdown-item text-center">See all messages</a>
+@{
+    var agent = User.IsInRole("Agent");
+}
+<header class="panel-header">
+    <button type="button" class="panel-icon-button" data-panel-toggle aria-label="Toggle navigation" aria-controls="panel-sidebar" aria-expanded="true"><partial name="_PanelIcon" model='@("menu")' /></button>
+    <a asp-area="@(agent ? "EstateAgent" : "")" asp-controller="@(agent ? "AgentDashboard" : "Dashboard")" asp-action="Index" class="panel-header-brand" aria-label="HomeScope dashboard"><span class="panel-symbol" aria-hidden="true"></span></a>
+    <div class="panel-header-search" role="search" id="panel-header-search"><partial name="_PanelIcon" model='@("search")' /><input type="search" placeholder="Search" aria-label="Search" /></div>
+    <div class="panel-header-actions">
+        <button type="button" class="panel-icon-button panel-search-toggle" data-panel-search-toggle aria-label="Show search" aria-controls="panel-header-search" aria-expanded="false"><partial name="_PanelIcon" model='@("search")' /></button>
+        <div class="dropdown">
+            <button type="button" class="panel-icon-button panel-header-action" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Messages" data-tooltip="Messages"><partial name="_PanelIcon" model='@("mail")' /></button>
+            <div class="dropdown-menu dropdown-menu-end panel-dropdown">
+                <h2>Messages</h2><p>Open your messages to view the full list.</p>
+                <a asp-area="@(agent ? "EstateAgent" : "")" asp-controller="@(agent ? "AgentMessages" : "ReceivedMessages")" asp-action="Index" class="panel-link">See all messages <partial name="_PanelIcon" model='@("arrow")' /></a>
             </div>
         </div>
-        <div class="nav-item dropdown">
-            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                <i class="fa fa-bell me-lg-2"></i>
-                <span class="d-none d-lg-inline-flex">Notifications</span>
-            </a>
-            <div class="dropdown-menu dropdown-menu-end bg-light border-0 rounded-0 rounded-bottom m-0">
-                <a href="#" class="dropdown-item">
-                    <h6 class="fw-normal mb-0">Profile updated</h6>
-                    <small>15 minutes ago</small>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="#" class="dropdown-item">
-                    <h6 class="fw-normal mb-0">New user added</h6>
-                    <small>15 minutes ago</small>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="#" class="dropdown-item">
-                    <h6 class="fw-normal mb-0">Password changed</h6>
-                    <small>15 minutes ago</small>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="#" class="dropdown-item text-center">See all notifications</a>
-            </div>
+        <div class="dropdown">
+            <button type="button" class="panel-icon-button panel-header-action" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications" data-tooltip="Notifications"><partial name="_PanelIcon" model='@("bell")' /></button>
+            <div class="dropdown-menu dropdown-menu-end panel-dropdown"><h2>Notifications</h2><p class="mb-0">No notifications to display.</p></div>
         </div>
-        <div class="nav-item dropdown">
-            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                <img class="rounded-circle me-lg-2" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
-                <span class="d-none d-lg-inline-flex">@(User.Identity?.Name ?? "Account")</span>
-            </a>
-            <div class="dropdown-menu dropdown-menu-end bg-light border-0 rounded-0 rounded-bottom m-0">
-                <a asp-area="" asp-controller="Profile" asp-action="Index" class="dropdown-item">My Profile</a>
-                <a href="#" class="dropdown-item">Settings</a>
-                <form asp-area="" asp-controller="Login" asp-action="Logout" method="post">
-                    <button type="submit" class="dropdown-item">Log Out</button>
-                </form>
+        <div class="dropdown">
+            <button type="button" class="panel-header-profile" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu"><partial name="_PanelUser" /><partial name="_PanelIcon" model='@("chevron")' /></button>
+            <div class="dropdown-menu dropdown-menu-end panel-dropdown">
+                <a asp-area="" asp-controller="Profile" asp-action="Index" class="dropdown-item">@(agent ? "My Profile" : "My account")</a>
+                <span class="dropdown-item text-muted" aria-disabled="true">Settings</span>
+                <form asp-area="" asp-controller="Login" asp-action="Logout" method="post"><button type="submit" class="dropdown-item">Log Out</button></form>
             </div>
         </div>
     </div>
-</nav>
+</header>

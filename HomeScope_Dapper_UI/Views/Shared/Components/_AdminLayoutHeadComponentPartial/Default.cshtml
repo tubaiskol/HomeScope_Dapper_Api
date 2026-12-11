@@ -1,12 +1,12 @@
 ﻿<head>
     <meta charset="utf-8">
-    <title>HomeScope | Admin Panel</title>
+    <title>HomeScope | @(User.IsInRole("Agent") ? "Agent" : "Admin") Panel</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="" name="keywords">
     <meta content="" name="description" content="HomeScope administration panel for managing property listings and website content.">
 
     <!-- Favicon -->
-    <link href="~/dashmin-1.0.0/img/homescope_admin_favicon.png" rel="icon">
+    <link href="~/homescope_admin_favicon.svg" rel="icon" type="image/svg+xml" sizes="any" asp-append-version="true" />
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,4 +26,6 @@
 
     <!-- Template Stylesheet -->
     <link href="~/dashmin-1.0.0/css/style.css" rel="stylesheet">
+    <link rel="preload" href="~/fonts/auth/manrope-variable.ttf" as="font" type="font/ttf" crossorigin />
+    <link href="~/css/panel.css" rel="stylesheet" asp-append-version="true" />
 </head>
