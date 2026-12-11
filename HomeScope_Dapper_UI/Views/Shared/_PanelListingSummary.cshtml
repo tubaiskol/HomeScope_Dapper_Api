@@ -1,0 +1,9 @@
+@model HomeScope_Dapper_UI.Models.PanelListingSummaryViewModel
+<span class="panel-property-title" title="@Model.Title">@Model.Title</span>
+<dl class="panel-property-meta">
+    @if (Model.DisplayId is int id) { <div><dt>ID</dt><dd>@id</dd></div> }
+    <div><dt>Category</dt><dd>@(Model.Category ?? "—")</dd></div>
+    <div><dt>Location</dt><dd>@Model.City / @Model.District</dd></div>
+    @if (Model.ShowAdvertDate) { <div><dt>Advert date</dt><dd>@(Model.AdvertDate?.ToString("dd.MM.yyyy") ?? "—")</dd></div> }
+    @if (Model.DealOfTheDay is bool deal) { <div><dt>Deal of the day</dt><dd>@(deal ? "Yes" : "No")</dd></div> }
+</dl>

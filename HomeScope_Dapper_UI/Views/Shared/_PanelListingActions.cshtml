@@ -1,0 +1,18 @@
+@model HomeScope_Dapper_UI.Models.PanelListingActionsViewModel
+<div class="panel-row-actions">
+    <a asp-area="" asp-controller="Property" asp-action="Details" asp-route-id="@Model.ProductId" class="panel-icon-button" aria-label="View property on site" data-tooltip="View on site"><partial name="_PanelIcon" model='@("external")' /></a>
+    @if (Model.IsAgent)
+    {
+        @* Agent update/delete endpoints are not implemented yet; never route agents to Admin mutations. *@
+        <button type="button" class="panel-icon-button is-unavailable" aria-disabled="true" aria-label="Edit property unavailable" data-tooltip="Editing is not available yet"><partial name="_PanelIcon" model='@("edit")' /></button>
+        <button type="button" class="panel-icon-button panel-action-danger is-unavailable" aria-disabled="true" aria-label="Delete property unavailable" data-tooltip="Deleting is not available yet"><partial name="_PanelIcon" model='@("delete")' /></button>
+    }
+    else
+    {
+        <a asp-area="" asp-controller="Product" asp-action="UpdateProduct" asp-route-productId="@Model.ProductId" asp-route-returnTo="/Product/Index" class="panel-icon-button" aria-label="Edit property" data-tooltip="Edit property"><partial name="_PanelIcon" model='@("edit")' /></a>
+        <form asp-area="" asp-controller="Product" asp-action="DeleteProduct" asp-route-productId="@Model.ProductId" method="post">
+            <input type="hidden" name="returnTo" value="/Product/Index" />
+            <button type="button" class="panel-icon-button panel-action-danger" aria-label="Delete property" data-tooltip="Delete property" data-confirm-delete="This property will be deleted."><partial name="_PanelIcon" model='@("delete")' /></button>
+        </form>
+    }
+</div>
