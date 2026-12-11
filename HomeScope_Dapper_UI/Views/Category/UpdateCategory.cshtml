@@ -1,50 +1,18 @@
-﻿@model UpdateCategoryDto
+@model UpdateCategoryDto
 @{
-    ViewData["Title"] = "Update Category";
+    ViewData["Title"] = "Edit Category";
+    ViewData["PanelRedesign"] = true;
     Layout = "~/Views/Admin/Index.cshtml";
 }
 
-<div class="container-fluid pt-4 px-4">
-    <div class="row g-4">
-        <div class="col-12">
-            <div class="bg-light rounded p-4">
-                <h6 class="mb-4">Update Category</h6>
-                <form method="post" asp-action="UpdateCategory">
-                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
-                    <input type="hidden" asp-for="CategoryId" />
-                    <div class="mb-3">
-                        <label asp-for="CategoryName" class="form-label">
-                            Category Name
-                        </label>
-
-                        <input asp-for="CategoryName"
-                               class="form-control"
-                               placeholder="Enter category name"
-                               required />
-
-                        <span asp-validation-for="CategoryName"
-                              class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-4">
-                        <label asp-for="CategoryStatus" class="form-label">
-                            Status
-                        </label>
-
-                        <select asp-for="CategoryStatus" class="form-select">
-                            <option value="true">Active</option>
-                            <option value="false">Inactive</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary me-2">
-                        Save Changes
-                    </button>
-
-                    <a asp-action="Index" class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
-                </form>
-            </div>
-        </div>
-    </div>
+<div class="panel-view" data-panel-design>
+    <div class="panel-page-heading"><h1>Edit Category</h1></div>
+    <form asp-action="UpdateCategory" method="post" class="panel-card panel-form panel-form-small">
+        <h2>Category details</h2>
+        <div asp-validation-summary="All" class="panel-validation" role="alert"></div>
+        <input type="hidden" asp-for="CategoryId" />
+        <div class="panel-field"><label asp-for="CategoryName">Category Name</label><input asp-for="CategoryName" class="form-control" placeholder="Enter category name" required /><span asp-validation-for="CategoryName" class="field-validation-error"></span></div>
+        <div class="panel-field"><label asp-for="CategoryStatus">Status</label><select asp-for="CategoryStatus" class="form-select"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+        <div class="panel-form-actions"><a asp-action="Index" class="btn btn-outline-primary">Cancel</a><button type="submit" class="btn btn-primary">Save changes</button></div>
+    </form>
 </div>

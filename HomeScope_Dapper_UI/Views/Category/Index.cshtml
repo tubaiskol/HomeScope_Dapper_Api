@@ -1,73 +1,33 @@
-﻿@model List<ResultCategoryDto>
+@model List<ResultCategoryDto>
 @{
-    ViewData["Title"] = "Categories";
+    ViewData["Title"] = "Property Categories";
+    ViewData["PanelRedesign"] = true;
     Layout = "~/Views/Admin/Index.cshtml";
-    int count = 0;
 }
 
-<div class="container-fluid pt-4 px-4">
-    <div class="row g-4">
-        <div class="col-12">
-            <div class="bg-light rounded h-100 p-4">
-                <h6 class="mb-4">Property Categories</h6>
-                <partial name="_AdminDeleteFeedback" />
-                <div class="table-responsive">
-                    <table class="table align-middle" style="width: 100%;">
-                        <thead>
-                            <tr>
-                                <th scope="col" style="width: 80px;">ID</th>
-                                <th scope="col" style="width: 300px;">Category Name</th>
-                                <th scope="col" style="width: 150px;">Status</th>
-                                <th scope="col" class="text-center" style="width: 220px;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (Model.Count == 0)
-                                {
-                                    <tr>
-                                    <td colspan="4"
-                                        class="text-center text-muted py-4">
-                                        No categories found.
-                                    </td>
-                                </tr>
-                                }
-                            else
-                             {
-                                @foreach (var category in Model)
-                                {
-                                    count++;
-                                    <tr>
-                                        <th scope="row">@count</th>
-                                        <td>@category.CategoryName</td>
-                                        <td>
-                                            <span class="badge @(category.CategoryStatus ? "bg-success" : "bg-secondary")">
-                                                @(category.CategoryStatus ? "Active" : "Inactive")
-                                            </span>
-                                        </td>
-                                        <td class="text-center text-nowrap">
-                                            <a asp-controller="Category"
-                                               asp-action="UpdateCategory"
-                                               asp-route-categoryId="@category.CategoryId"
-                                               class="btn btn-sm btn-outline-primary me-2">
-                                                Update
-                                            </a>
-
-                                            <form asp-action="DeleteCategory" asp-route-categoryId="@category.CategoryId" method="post" class="d-inline">
-                                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                                        data-confirm-delete="This category will be deleted.">Delete</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                }
-                             }   
-                        </tbody>
-                    </table>
-                    <a href="/Category/CreateCategory/"
-                       class="btn btn-sm btn-outline-info">
-                        New Category
-                    </a>
-                </div>
-            </div>
+<div class="panel-view" data-panel-design>
+    <div class="panel-page-heading"><h1>Property Categories</h1><a asp-action="CreateCategory" class="panel-icon-button panel-add" aria-label="New category" data-tooltip="New category"><partial name="_PanelIcon" model='@("plus")' /></a></div>
+    <partial name="_AdminDeleteFeedback" />
+    <section class="panel-card" aria-label="Property categories">
+        <div class="panel-table-wrap">
+            <table class="panel-table panel-record-table panel-category-table" role="table" aria-label="Property categories">
+                <thead><tr><th scope="col">ID</th><th scope="col">Category Name</th><th scope="col">Status</th><th scope="col" class="panel-actions-column">Actions</th></tr></thead>
+                <tbody>
+                @if (Model.Count == 0) { <tr><td colspan="4" class="panel-empty">No categories found.</td></tr> }
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <th scope="row" data-label="ID">@category.CategoryId</th>
+                        <td class="panel-record-name" data-label="Category Name">@category.CategoryName</td>
+                        <td data-label="Status"><span class="panel-badge @(category.CategoryStatus ? "panel-badge-completed" : "")">@(category.CategoryStatus ? "Active" : "Inactive")</span></td>
+                        <td class="panel-record-actions"><div class="panel-row-actions">
+                            <a asp-action="UpdateCategory" asp-route-categoryId="@category.CategoryId" class="panel-icon-button" aria-label="Edit category" data-tooltip="Edit category"><partial name="_PanelIcon" model='@("edit")' /></a>
+                            <form asp-action="DeleteCategory" asp-route-categoryId="@category.CategoryId" method="post"><button type="button" class="panel-icon-button panel-action-danger" aria-label="Delete category" data-tooltip="Delete category" data-confirm-delete="This category will be deleted."><partial name="_PanelIcon" model='@("delete")' /></button></form>
+                        </div></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
         </div>
-    </div>
+    </section>
 </div>

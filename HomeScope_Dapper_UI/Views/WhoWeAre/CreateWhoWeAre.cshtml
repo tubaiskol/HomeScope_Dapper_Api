@@ -1,76 +1,20 @@
-﻿@model CreateWhoWeAreDto
-
+@model CreateWhoWeAreDto
 @{
     ViewData["Title"] = "Create Who We Are";
+    ViewData["PanelRedesign"] = true;
     Layout = "~/Views/Admin/Index.cshtml";
 }
 
-<div class="container-fluid pt-4 px-4">
-    <div class="row g-4">
-        <div class="col-12">
-            <div class="bg-light rounded h-100 p-4">
-                <h6 class="mb-4">Create Who We Are</h6>
+<div class="panel-view" data-panel-design>
+    <div class="panel-page-heading"><h1>Create Who We Are</h1></div>
+    <form asp-action="CreateWhoWeAre" method="post" class="panel-card panel-form">
+        <h2>Content details</h2>
+        <div asp-validation-summary="All" class="panel-validation" role="alert"></div>
 
-                <form method="post"
-                      asp-controller="WhoWeAre"
-                      asp-action="CreateWhoWeAre">
-
-                    <div asp-validation-summary="All"
-                         class="text-danger mb-3"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="Title" class="form-label">
-                            Title
-                        </label>
-                        <input asp-for="Title"
-                               class="form-control"
-                               placeholder="Enter title"
-                               required />
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Subtitle" class="form-label">
-                            Subtitle
-                        </label>
-                        <input asp-for="Subtitle"
-                               class="form-control"
-                               placeholder="Enter subtitle"
-                               required />
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Description1" class="form-label">
-                            First Description
-                        </label>
-                        <textarea asp-for="Description1"
-                                  class="form-control"
-                                  rows="5"
-                                  placeholder="Enter the first description"
-                                  required></textarea>
-                    </div>
-
-                    <div class="mb-4">
-                        <label asp-for="Description2" class="form-label">
-                            Second Description
-                        </label>
-                        <textarea asp-for="Description2"
-                                  class="form-control"
-                                  rows="5"
-                                  placeholder="Enter the second description"
-                                  required></textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary me-2">
-                        Create
-                    </button>
-
-                    <a asp-controller="WhoWeAre"
-                       asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
-                </form>
-            </div>
-        </div>
-    </div>
+        <div class="panel-field"><label asp-for="Title">Title</label><input asp-for="Title" class="form-control" placeholder="Enter title" required /><span asp-validation-for="Title" class="field-validation-error"></span></div>
+        <div class="panel-field"><label asp-for="Subtitle">Subtitle</label><input asp-for="Subtitle" class="form-control" placeholder="Enter subtitle" required /><span asp-validation-for="Subtitle" class="field-validation-error"></span></div>
+        <div class="panel-field"><label asp-for="Description1">First Description</label><textarea asp-for="Description1" class="form-control" rows="5" placeholder="Enter the first description" required></textarea><span asp-validation-for="Description1" class="field-validation-error"></span></div>
+        <div class="panel-field"><label asp-for="Description2">Second Description</label><textarea asp-for="Description2" class="form-control" rows="5" placeholder="Enter the second description" required></textarea><span asp-validation-for="Description2" class="field-validation-error"></span></div>
+        <div class="panel-form-actions"><a asp-action="Index" class="btn btn-outline-primary">Cancel</a><button type="submit" class="btn btn-primary">Create</button></div>
+    </form>
 </div>

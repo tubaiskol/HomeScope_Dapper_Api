@@ -1,18 +1,37 @@
-﻿@{
-    ViewData["Title"] = "Profile";
+@model HomeScope_Dapper_UI.DTOs.AuthDTOs.AccountProfileDto
+@{
+    ViewData["Title"] = "My account";
+    var panel = User.IsInRole("Admin") || User.IsInRole("Agent");
+    ViewData["PanelRedesign"] = panel;
     Layout = User.IsInRole("Admin") ? "~/Views/Admin/Index.cshtml"
         : User.IsInRole("Agent") ? "~/Areas/EstateAgent/Views/LayoutEstateAgent/Index.cshtml"
         : "~/Views/Shared/_DefaultLayout.cshtml";
+    var roleLabel = Model.Role == "Admin" ? "Administrator" : Model.Role;
 }
-
-@model HomeScope_Dapper_UI.DTOs.AuthDTOs.AccountProfileDto
-
-<div class="container-fluid pt-4 px-4">
-    <h1 class="h3 mb-4">My account</h1>
-    <div class="bg-light rounded p-4">
-        <p class="mb-2"><strong>Username</strong> @Model.UserName</p>
-        <p class="mb-2"><strong>Name</strong> @Model.Name</p>
-        <p class="mb-2"><strong>Email</strong> @Model.Email</p>
-        <p class="mb-0"><strong>Role</strong> @Model.Role</p>
+@if (panel)
+{
+    <div class="panel-view" data-panel-design>
+        <div class="panel-page-heading"><h1>My account</h1></div>
+        <section class="panel-card panel-account" aria-labelledby="account-name">
+            <div class="panel-account-heading"><partial name="_PanelAvatar" model="@(new PanelAvatarViewModel(Model.UserName))" /><div><h2 id="account-name">@Model.UserName</h2><span class="panel-badge panel-badge-sale">@roleLabel</span></div></div>
+            <dl class="panel-account-details">
+                <div><dt>Username</dt><dd>@Model.UserName</dd></div>
+                <div><dt>Name</dt><dd>@(string.IsNullOrWhiteSpace(Model.Name) ? "Not provided" : Model.Name)</dd></div>
+                <div><dt>Email</dt><dd>@(string.IsNullOrWhiteSpace(Model.Email) ? "Not provided" : Model.Email)</dd></div>
+                <div><dt>Role</dt><dd>@roleLabel</dd></div>
+            </dl>
+        </section>
     </div>
-</div>
+}
+else
+{
+    <div class="container-fluid pt-4 px-4">
+        <h1 class="h3 mb-4">My account</h1>
+        <div class="bg-light rounded p-4">
+            <p class="mb-2"><strong>Username</strong> @Model.UserName</p>
+            <p class="mb-2"><strong>Name</strong> @Model.Name</p>
+            <p class="mb-2"><strong>Email</strong> @Model.Email</p>
+            <p class="mb-0"><strong>Role</strong> @Model.Role</p>
+        </div>
+    </div>
+}

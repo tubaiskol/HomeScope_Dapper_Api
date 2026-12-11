@@ -1,12 +1,9 @@
 @using HomeScope_Dapper_UI.Controllers
 @using HomeScope_Dapper_UI.DTOs.ToDoListDTOs
 @model IReadOnlyList<ResultToDoListDto>?
-
 @if (Model is null)
 {
-    <div class="col-12">
-        <div class="alert alert-warning mb-0" role="status">Tasks are temporarily unavailable.</div>
-    </div>
+    <div class="col-12"><div class="alert alert-warning" role="status">Tasks are temporarily unavailable.</div></div>
 }
 else
 {
@@ -16,49 +13,34 @@ else
         var columnId = completed ? "completed-tasks" : "pending-tasks";
         var tasks = Model.Where(task => task.Status == completed).ToList();
         <div class="col-lg-6">
-            <section class="task-board-column bg-light border rounded h-100 p-3 p-md-4"
-                     aria-labelledby="@columnId" data-task-column="@(completed ? "true" : "false")">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h2 id="@columnId" class="h6 mb-0">@label</h2>
-                    <span class="badge rounded-pill @(completed ? "bg-success" : "bg-secondary")">@tasks.Count</span>
-                </div>
-
-                @if (tasks.Count == 0)
-                {
-                    <p class="text-muted small mb-0">No @label.ToLowerInvariant() tasks.</p>
-                }
-
-                <ul class="list-unstyled d-grid gap-2 mb-0">
+            <section class="task-board-column h-100" aria-labelledby="@columnId" data-task-column="@(completed ? "true" : "false")">
+                <div class="d-flex align-items-center justify-content-between mb-3"><h2 id="@columnId" class="mb-0">@label</h2><span class="panel-badge @(completed ? "panel-badge-completed" : "")">@tasks.Count</span></div>
+                @if (tasks.Count == 0) { <p class="panel-description">No @label.ToLowerInvariant() tasks.</p> }
+                <ul class="list-unstyled d-grid gap-3 mb-0">
                     @foreach (var task in tasks)
                     {
-                        <li class="bg-white border rounded p-3" data-task-card
-                            data-task-status="@(task.Status ? "true" : "false")">
-                            <div class="d-flex align-items-start gap-2">
-                                <span class="task-drag-handle text-muted px-1" draggable="true" data-task-drag-handle
-                                      title="Drag task" aria-hidden="true"><i class="fa fa-grip-vertical"></i></span>
-                                <form asp-action="ChangeStatus" asp-route-id="@task.ToDoListID" method="post" class="flex-shrink-0">
-                                    <input id="task-status-@task.ToDoListID" type="checkbox" class="form-check-input"
-                                           name="status" value="true" checked="@task.Status" data-task-checkbox />
+                        <li class="panel-task" data-task-card data-task-status="@(task.Status ? "true" : "false")">
+                            <div class="panel-task-main">
+                                <span class="task-drag-handle text-muted" draggable="true" data-task-drag-handle title="Drag task" aria-hidden="true"><i class="fa fa-grip-vertical"></i></span>
+                                <form asp-action="ChangeStatus" asp-route-id="@task.ToDoListID" method="post">
+                                    <input id="task-status-@task.ToDoListID" type="checkbox" class="form-check-input" name="status" value="true" checked="@task.Status" data-task-checkbox />
                                     <input type="hidden" name="status" value="false" />
                                     <label for="task-status-@task.ToDoListID" class="visually-hidden">Completed status for @task.Description</label>
-                                    <noscript><button type="submit" class="btn btn-sm btn-link p-0 ms-1">Save status</button></noscript>
+                                    <noscript><button type="submit" class="btn btn-sm btn-link">Save status</button></noscript>
                                 </form>
-                                <p class="mb-0 text-break @(completed ? "text-muted text-decoration-line-through" : "text-dark")">@task.Description</p>
+                                <p class="@(completed ? "text-muted text-decoration-line-through" : "")">@task.Description</p>
                             </div>
-
-                            <div class="d-flex align-items-start gap-3 mt-2 ms-4">
-                                <details class="flex-grow-1">
-                                    <summary class="small text-primary">Edit</summary>
-                                    <form asp-action="Edit" asp-route-id="@task.ToDoListID" method="post" class="mt-2">
+                            <div class="panel-task-controls">
+                                <details class="panel-task-edit">
+                                    <summary class="panel-icon-button" aria-label="Edit task" data-tooltip="Edit task"><partial name="_PanelIcon" model='@("edit")' /></summary>
+                                    <form asp-action="Edit" asp-route-id="@task.ToDoListID" method="post">
                                         <label for="task-description-@task.ToDoListID" class="visually-hidden">Task description</label>
-                                        <input id="task-description-@task.ToDoListID" name="description" class="form-control form-control-sm"
-                                               value="@task.Description" maxlength="@ToDoListController.DescriptionMaxLength" required />
-                                        <button type="submit" class="btn btn-sm btn-primary mt-2">Save changes</button>
+                                        <input id="task-description-@task.ToDoListID" name="description" class="form-control" value="@task.Description" maxlength="@ToDoListController.DescriptionMaxLength" required />
+                                        <div class="panel-task-edit-buttons"><button type="submit" class="btn btn-sm btn-primary">Save changes</button><button type="button" class="btn btn-sm btn-outline-primary" data-task-cancel>Cancel</button></div>
                                     </form>
                                 </details>
                                 <form asp-action="Delete" asp-route-id="@task.ToDoListID" method="post">
-                                    <button type="button" class="btn btn-sm btn-link text-danger p-0"
-                                            data-confirm-delete="This task will be deleted.">Delete</button>
+                                    <button type="button" class="panel-icon-button panel-action-danger" aria-label="Delete task" data-tooltip="Delete task" data-confirm-delete="This task will be deleted."><partial name="_PanelIcon" model='@("delete")' /></button>
                                 </form>
                             </div>
                         </li>

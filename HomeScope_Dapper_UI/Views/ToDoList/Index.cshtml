@@ -1,47 +1,27 @@
 @using HomeScope_Dapper_UI.Controllers
 @using HomeScope_Dapper_UI.DTOs.ToDoListDTOs
 @model IReadOnlyList<ResultToDoListDto>?
-
 @{
     ViewData["Title"] = "To Do List";
+    ViewData["PanelRedesign"] = true;
     Layout = "~/Views/Admin/Index.cshtml";
 }
-
-<style>
-    .task-board-column { min-height: 16rem; }
-    .task-board-column.task-drop-target { outline: 2px dashed var(--bs-primary); outline-offset: -4px; }
-    .task-drag-handle { cursor: grab; }
-    .task-drag-handle:active { cursor: grabbing; }
-</style>
-
-<div class="container-fluid pt-4 px-4" data-task-page>
-    <h1 class="h3 mb-4">To Do List</h1>
-
-    @if (TempData["TaskSuccess"] is string success)
-    {
-        <div class="alert alert-success" role="status">@success</div>
-    }
-    @if (TempData["TaskError"] is string error)
-    {
-        <div class="alert alert-warning" role="alert">@error</div>
-    }
-
-    <form asp-action="Create" method="post" class="bg-light rounded p-3 p-md-4 mb-4">
-        <label for="new-task" class="form-label fw-bold text-dark">New task</label>
-        <div class="d-flex flex-wrap gap-2">
-            <input id="new-task" name="description" class="form-control flex-grow-1 w-auto"
-                   maxlength="@ToDoListController.DescriptionMaxLength" required />
-            <button type="submit" class="btn btn-primary">Add task</button>
+<div class="panel-view" data-task-page data-panel-design>
+    <div class="panel-page-heading"><div><p class="panel-eyebrow">Admin panel</p><h1>To Do List</h1><p class="panel-description">Keep your day-to-day work organized.</p></div></div>
+    @if (TempData["TaskSuccess"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+    @if (TempData["TaskError"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
+    <form asp-action="Create" method="post" class="panel-card panel-tasks-intro">
+        <label for="new-task" class="form-label fw-bold">New task</label>
+        <div class="panel-new-task">
+            <input id="new-task" name="description" class="form-control" placeholder="What needs to be done?" maxlength="@ToDoListController.DescriptionMaxLength" required />
+            <button type="submit" class="panel-icon-button panel-add" aria-label="Add task" data-tooltip="Add task"><partial name="_PanelIcon" model='@("plus")' /></button>
         </div>
     </form>
-
-    <p class="small text-muted mb-3">Drag tasks between columns or use a task’s checkbox to change its status.</p>
-    <div class="row g-4" data-task-board data-live-url="@Url.Action("Board", "ToDoList")"
-         data-live-event="TasksChanged" data-live-subscribe="SubscribeTasks">
+    <p class="panel-description">Drag tasks between columns or use a checkbox to change their status.</p>
+    <div class="row g-4 panel-task-board" data-task-board data-live-url="@Url.Action("Board", "ToDoList")" data-live-event="TasksChanged" data-live-subscribe="SubscribeTasks">
         <partial name="_TaskBoard" model="Model" />
     </div>
 </div>
-
 @section Scripts {
     <script src="~/js/task-board.js" asp-append-version="true"></script>
     <partial name="_LiveUpdateScripts" />
