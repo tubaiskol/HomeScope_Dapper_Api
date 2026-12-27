@@ -1,12 +1,12 @@
-﻿namespace HomeScope_Dapper_UI.DTOs.BottomGridDTOs
+namespace HomeScope_Dapper_UI.DTOs.BottomGridDTOs
 {
     public class ResultBottomGridDto
     {
         public int BottomGridID { get; set; }
-        public string Icon { get; set; }
-        public string Title { get; set; }
-        public string Description { get; set; }
-        public string ButtonText { get; set; }
-        public string ButtonUrl { get; set; }
+        public string Icon { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string ButtonText { get; set; } = string.Empty;
+        public string ButtonUrl { get; set; } = string.Empty;
     }
 }

@@ -90,6 +90,14 @@ namespace HomeScope_Dapper_UI.Controllers
                     properties.StoreTokens([new AuthenticationToken { Name = "access_token", Value = token.Token }]);
                     await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
                         new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)), properties);
+                    if (token.Role == "Member"
+                        && !string.IsNullOrWhiteSpace(model.ReturnUrl)
+                        && Url.IsLocalUrl(model.ReturnUrl)
+                        && !model.ReturnUrl.StartsWith("/Login", StringComparison.OrdinalIgnoreCase)
+                        && !model.ReturnUrl.StartsWith("/Register", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return LocalRedirect(model.ReturnUrl);
+                    }
                     return RoleLandingPage(token.Role);
                 }
 

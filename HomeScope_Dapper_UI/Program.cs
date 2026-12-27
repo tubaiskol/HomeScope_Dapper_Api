@@ -2,6 +2,7 @@ using HomeScope_Dapper_UI.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Diagnostics;
 using HomeScope_Dapper_UI.DTOs.AuthDTOs;
 using System.Net.Http.Headers;
 using System.Security.Claims;
@@ -62,6 +63,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<PublicCatalogRequestCache>();
 builder.Services.AddTransient<ApiBearerTokenHandler>();
 var adminApiBaseUrl = builder.Configuration["AdminApi:BaseUrl"]
     ?? throw new InvalidOperationException("Configure AdminApi:BaseUrl.");
@@ -79,13 +81,40 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+app.UseStatusCodePagesWithReExecute("/Error/{0}");
+app.Use((context, next) =>
+{
+    var acceptsHtml = context.Request.Headers.Accept
+        .Any(h => h?.Contains("text/html", StringComparison.OrdinalIgnoreCase) == true);
+    var isAjax = string.Equals(
+        context.Request.Headers["X-Requested-With"],
+        "XMLHttpRequest",
+        StringComparison.OrdinalIgnoreCase);
+    var isPartialOrToken =
+        context.Request.Path.StartsWithSegments("/Default/Deals", StringComparison.OrdinalIgnoreCase)
+        || context.Request.Path.StartsWithSegments("/Property/DetailsContent", StringComparison.OrdinalIgnoreCase)
+        || context.Request.Path.StartsWithSegments("/Login/AccessToken", StringComparison.OrdinalIgnoreCase);
+
+    if (!acceptsHtml || isAjax || isPartialOrToken)
+    {
+        var feature = context.Features.Get<IStatusCodePagesFeature>();
+        if (feature is not null)
+        {
+            feature.Enabled = false;
+        }
+    }
+
+    return next(context);
+});
+
 app.UseRouting();
 
 app.UseAuthentication();

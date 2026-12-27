@@ -116,6 +116,7 @@ namespace HomeScope_Dapper_UI.Services
             HttpStatusCode.Forbidden => "You do not have permission to perform this action.",
             HttpStatusCode.NotFound => "The requested record was not found.",
             HttpStatusCode.Conflict => "The request conflicts with existing data.",
+            HttpStatusCode.TooManyRequests => "Too many requests. Please wait a moment and try again.",
             _ => $"The API returned HTTP {(int)statusCode}. Try again."
         };
     }

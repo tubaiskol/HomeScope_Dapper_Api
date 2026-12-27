@@ -1,9 +1,9 @@
-﻿namespace HomeScope_Dapper_UI.DTOs.CategoryDTOs
+namespace HomeScope_Dapper_UI.DTOs.CategoryDTOs
 {
     public class ResultCategoryDto
     {
         public int CategoryId { get; set; }
-        public string CategoryName { get; set; }
+        public string CategoryName { get; set; } = string.Empty;
         public bool CategoryStatus { get; set; }
     }
 }
