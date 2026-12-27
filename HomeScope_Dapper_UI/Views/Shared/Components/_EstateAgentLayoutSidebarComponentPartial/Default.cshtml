@@ -3,9 +3,10 @@
     var action = ViewContext.RouteData.Values["action"] as string;
     var links = new (string Controller, string Action, string Label, string Icon)[]
     {
-        ("AgentDashboard", "Index", "Dashboard", "grid"), ("MyAdverts", "Index", "My Adverts", "home"),
-        ("AgentProduct", "CreateProduct", "Add Property", "plus"), ("MyAdverts", "Inactive", "Inactive Adverts", "archive"),
-        ("AgentMessages", "Index", "Messages", "mail"), ("AgentProfile", "Index", "My Profile", "user"),
+        ("AgentDashboard", "Index", "Dashboard", "grid"),
+        ("MyAdverts", "Index", "My Adverts", "home"),
+        ("AgentProduct", "CreateProduct", "Add Property", "plus"),
+        ("AgentProfile", "Index", "My Profile", "user"),
         ("Default", "Index", "Go to Website", "globe")
     };
 }
@@ -18,8 +19,9 @@
         <div class="navbar-nav">
             @foreach (var link in links)
             {
-                var active = string.Equals(current, link.Controller, StringComparison.OrdinalIgnoreCase) && string.Equals(action, link.Action, StringComparison.OrdinalIgnoreCase)
-                    || link.Controller == "AgentProfile" && current == "Profile";
+                var active = (string.Equals(current, link.Controller, StringComparison.OrdinalIgnoreCase) && string.Equals(action, link.Action, StringComparison.OrdinalIgnoreCase))
+                    || (link.Controller == "AgentProfile" && string.Equals(current, "Profile", StringComparison.OrdinalIgnoreCase))
+                    || (link.Controller == "MyAdverts" && string.Equals(current, "AgentProduct", StringComparison.OrdinalIgnoreCase) && string.Equals(action, "UpdateProduct", StringComparison.OrdinalIgnoreCase));
                 <a asp-area="@(link.Controller == "Default" ? "" : "EstateAgent")" asp-controller="@link.Controller" asp-action="@link.Action"
                    target="@(link.Controller == "Default" ? "_blank" : null)" rel="@(link.Controller == "Default" ? "noopener noreferrer" : null)"
                    class="nav-link @(active ? "active" : "")" aria-current="@(active ? "page" : null)" aria-label="@link.Label">

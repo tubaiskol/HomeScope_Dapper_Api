@@ -12,6 +12,7 @@
         <a asp-area="EstateAgent" asp-controller="AgentProduct" asp-action="CreateProduct" class="panel-icon-button panel-add" aria-label="New property" data-tooltip="New property"><partial name="_PanelIcon" model='@("plus")' /></a>
     </div>
     @if (TempData["ProductMessage"] is string message) { <div class="alert alert-info" role="status">@message</div> }
+    @if (TempData["AdminDeleteError"] is string deleteError) { <div class="alert alert-danger" role="alert">@deleteError</div> }
     <section class="panel-card" aria-labelledby="my-adverts-heading">
         <div class="panel-card-heading"><h2 id="my-adverts-heading">Your listings · @Model.Count</h2></div>
         <div class="panel-table-wrap">

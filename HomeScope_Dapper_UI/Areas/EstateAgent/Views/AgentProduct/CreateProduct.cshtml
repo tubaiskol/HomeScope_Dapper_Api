@@ -1,0 +1,86 @@
+@model HomeScope_Dapper_UI.DTOs.ProductDTOs.CreateProductDto
+@{
+    ViewData["Title"] = "Add Property";
+    ViewData["PanelRedesign"] = true;
+    Layout = "~/Areas/EstateAgent/Views/LayoutEstateAgent/Index.cshtml";
+}
+
+<div class="panel-view" data-panel-design>
+    <div class="panel-page-heading">
+        <div>
+            <p class="panel-eyebrow">Agent panel</p>
+            <h1>Add Property</h1>
+            <p class="panel-description">Create a new property listing assigned to your agent portfolio.</p>
+        </div>
+        <a asp-area="EstateAgent" asp-controller="MyAdverts" asp-action="Index" class="btn btn-outline-primary">Back to My Adverts</a>
+    </div>
+
+    <section class="panel-card panel-form" aria-labelledby="agent-create-property-heading">
+        <h2 id="agent-create-property-heading">Property details</h2>
+
+        <form method="post" asp-area="EstateAgent" asp-controller="AgentProduct" asp-action="CreateProduct" novalidate>
+            <div asp-validation-summary="ModelOnly" class="panel-validation" role="alert"></div>
+
+            <div class="panel-form-grid">
+                <div class="panel-field">
+                    <label asp-for="Title">Property Title</label>
+                    <input asp-for="Title" class="form-control" placeholder="e.g. Sunlit Poolside Villa in Urla" required />
+                    <span asp-validation-for="Title" class="field-validation-error"></span>
+                </div>
+
+                <div class="panel-field">
+                    <label asp-for="CategoryId">Category</label>
+                    <select asp-for="CategoryId" asp-items="ViewBag.categories" class="form-select" required>
+                        <option value="">Select a category</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="field-validation-error"></span>
+                </div>
+
+                <div class="panel-field">
+                    <label asp-for="Type">Listing Type</label>
+                    <select asp-for="Type" class="form-select" required>
+                        <option value="">Select listing type</option>
+                        <option value="For Sale">For Sale</option>
+                        <option value="For Rent">For Rent</option>
+                    </select>
+                    <span asp-validation-for="Type" class="field-validation-error"></span>
+                </div>
+
+                <div class="panel-field">
+                    <label asp-for="Price">Price (₺)</label>
+                    <input asp-for="Price" type="number" min="0.01" step="0.01" class="form-control" required />
+                    <span asp-validation-for="Price" class="field-validation-error"></span>
+                </div>
+
+                <div class="panel-field">
+                    <label asp-for="City">City</label>
+                    <input asp-for="City" class="form-control" placeholder="e.g. Istanbul" required />
+                    <span asp-validation-for="City" class="field-validation-error"></span>
+                </div>
+
+                <div class="panel-field">
+                    <label asp-for="District">District</label>
+                    <input asp-for="District" class="form-control" placeholder="e.g. Kadikoy" required />
+                    <span asp-validation-for="District" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="panel-field">
+                <label asp-for="Address">Address</label>
+                <input asp-for="Address" class="form-control" placeholder="Street and neighborhood details" required />
+                <span asp-validation-for="Address" class="field-validation-error"></span>
+            </div>
+
+            <div class="panel-field">
+                <label asp-for="CoverImage">Cover Image Path</label>
+                <input asp-for="CoverImage" class="form-control" placeholder="/starter/assets/images/villa/villa-photo-5.jpg" />
+                <span asp-validation-for="CoverImage" class="field-validation-error"></span>
+            </div>
+
+            <div class="panel-form-actions">
+                <a asp-area="EstateAgent" asp-controller="MyAdverts" asp-action="Index" class="btn btn-outline-primary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Create Property</button>
+            </div>
+        </form>
+    </section>
+</div>
