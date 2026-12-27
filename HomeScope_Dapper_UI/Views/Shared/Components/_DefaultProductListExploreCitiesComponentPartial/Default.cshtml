@@ -1,36 +1,53 @@
-﻿@model List<ResultPopularLocationDto>
+﻿@model List<HomeScope_Dapper_UI.Models.HomePage.ExploreCityItemViewModel>?
 
-<section class="locations-1 popular" id="locations">
-    <div class="locations py-5">
-        <div class="container py-lg-5 py-md-4">
-            <div class="heading text-center mx-auto">
-                <h6 class="title-small">Explore cities</h6>
-                <h3 class="title-big">Find Properties by Location</h3>
+@if (Model is { Count: > 0 })
+{
+    <section class="hs-section hs-section--surface" id="cities" aria-labelledby="cities-heading">
+        <div class="hs-container">
+            <div class="hs-section-head">
+                <div class="hs-section-head__copy">
+                    <p class="hs-eyebrow">Explore Cities</p>
+                    <h2 class="hs-section-title" id="cities-heading">Find Properties by Location</h2>
+                    <p class="hs-section-subtitle">
+                        Select a city to filter available properties across metropolitan and coastal neighborhoods.
+                    </p>
+                </div>
+                <p class="hs-section-note">@Model.Count @(Model.Count == 1 ? "city" : "cities")</p>
             </div>
-            <div class="row pt-5">
+
+            <div class="hs-cities-grid">
                 @foreach (var location in Model)
                 {
-                    <div class="col-lg-3 col-md-4 col-6 mb-4">
-                        <a href="#url">
-                            <div class="box16">
-                                <img class="img-fluid" style="
-                                display: block;
-                                width: 100%;
-                                height: auto;
-                                aspect-ratio: 3 / 2;
-                                object-fit: cover;
-                                object-position: center;
-                                " src="@location.ImageUrl" alt="">
-                                <div class="box-content" style="padding: 16px;">
-                                    <h3 class="title mb-1" style="font-size: 22px;">@location.CityName</h3>
-                                    <span class="post">4 listings</span>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                }
+                    var listingCountText = $"{location.ListingCount} {(location.ListingCount == 1 ? "listing" : "listings")}";
 
+                    <a class="hs-city-card"
+                       asp-area=""
+                       asp-controller="Property"
+                       asp-action="Index"
+                       asp-route-city="@location.CityName"
+                       aria-label="Explore @listingCountText in @location.CityName">
+                        @if (!string.IsNullOrWhiteSpace(location.ImageUrl))
+                        {
+                            <img class="hs-city-card__img"
+                                 src="@location.ImageUrl"
+                                 alt="@location.CityName"
+                                 loading="lazy"
+                                 decoding="async" />
+                        }
+                        <div class="hs-city-card__overlay">
+                            <div class="hs-city-card__copy">
+                                <h3 class="hs-city-card__name">@location.CityName</h3>
+                                <span class="hs-city-card__sub">
+                                    <span>@listingCountText</span>
+                                    <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                        <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                }
             </div>
         </div>
-    </div>
-</section>
+    </section>
+}

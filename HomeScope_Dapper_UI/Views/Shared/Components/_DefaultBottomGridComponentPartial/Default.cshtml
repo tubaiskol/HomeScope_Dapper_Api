@@ -1,20 +1,53 @@
-﻿@model List<ResultBottomGridDto>
-<section class="w3l-bottom-grids py-5" id="steps">
-    <div class="container py-lg-5 py-md-4 py-2">
-        <div class="grids-area-hny main-cont-wthree-fea row">
+﻿@model List<ResultBottomGridDto>?
 
-            @foreach (var bottomgrid in Model)
-            {
-                <div class="col-lg-4 col-md-6 grids-feature">
-                <div class="area-box no-box-shadow">
-                    <span class="@bottomgrid.Icon"></span>
-                    <h4><a href="#feature" class="title-head">@bottomgrid.Title </a></h4>
-                    <p>@bottomgrid.Description</p>
-                    <a href="@bottomgrid.ButtonUrl" class="more">@bottomgrid.ButtonText <span class="fa fa-long-arrow-right"></span> </a>
+@if (Model is { Count: > 0 })
+{
+    <div class="hs-services-grid" aria-label="How HomeScope helps">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var bottomgrid = Model[i];
+            var rawUrl = bottomgrid.ButtonUrl?.Trim();
+            var isPlaceholderUrl = string.IsNullOrWhiteSpace(rawUrl)
+                || rawUrl is "#" or "#url" or "#feature" or "#more" or "#link";
+            var resolvedUrl = isPlaceholderUrl ? "#locations" : rawUrl;
+            var iconKind = i % 3;
+
+            <article class="hs-service-card">
+                <div class="hs-service-card__icon" aria-hidden="true">
+                    @if (iconKind == 0)
+                    {
+                        <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                            <path d="M3 10.5L12 3L21 10.5M5 9.5V20H19V9.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    }
+                    else if (iconKind == 1)
+                    {
+                        <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                            <path d="M15 7.5A4.5 4.5 0 1 1 8.4 11.5L4 15.9V19H7.1L9.5 16.6V14.5H11.6L12.7 13.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                            <path d="M4 11.5V4H11.5L20 12.5L12.5 20L4 11.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="8.5" cy="8.5" r="1.25" fill="currentColor" />
+                        </svg>
+                    }
                 </div>
-            </div>
-            }
-        </div>
-    </div>
-</section>
 
+                <h3 class="hs-service-card__title">@bottomgrid.Title</h3>
+                <p class="hs-service-card__desc">@bottomgrid.Description</p>
+
+                @if (!string.IsNullOrWhiteSpace(bottomgrid.ButtonText))
+                {
+                    <a class="hs-service-card__link" href="@resolvedUrl">
+                        <span>@bottomgrid.ButtonText</span>
+                        <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                }
+            </article>
+        }
+    </div>
+}

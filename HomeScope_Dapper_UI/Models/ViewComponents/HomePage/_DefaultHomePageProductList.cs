@@ -1,32 +1,19 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
+﻿using HomeScope_Dapper_UI.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HomeScope_Dapper_UI.Models.ViewComponents.HomePage
 {
-    public class _DefaultHomePageProductList : ViewComponent
+    public class _DefaultHomePageProductList(PublicCatalogRequestCache catalogCache) : ViewComponent
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-
-        public _DefaultHomePageProductList(IHttpClientFactory httpClientFactory)
-        {
-            _httpClientFactory = httpClientFactory;
-        }
-
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.GetAsync("https://localhost:44311/api/Products/with-category");
-            if(response.IsSuccessStatusCode)
-            {
-                var jsonData = await response.Content.ReadAsStringAsync();
-                var products = JsonSerializer.Deserialize<List<DTOs.ProductDTOs.ResultProductDto>>(jsonData, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
-                return View(products);
+            var ct = HttpContext.RequestAborted;
+            var productsTask = catalogCache.GetProductsWithCategoryAsync(ct);
+            var favoriteIdsTask = catalogCache.GetCurrentUserFavoriteIdsAsync(ct);
 
-            }
-            return View();
+            await Task.WhenAll(productsTask, favoriteIdsTask);
+            ViewBag.FavoriteIds = favoriteIdsTask.Result;
+            return View(productsTask.Result);
         }
     }
 }

@@ -1,14 +1,24 @@
-﻿<head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-
-    <title>HomeScope - Real Estate Listings</title>
+﻿@{
+    var rawTitle = ViewData["Title"] as string;
+    var pageTitle = string.IsNullOrWhiteSpace(rawTitle) || string.Equals(rawTitle, "Index", StringComparison.OrdinalIgnoreCase)
+        ? "HomeScope — Real Estate Listings"
+        : $"{rawTitle} — HomeScope";
+}
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@pageTitle</title>
     <link href="~/starter/assets/images/homescope-icon/favicon-homescope.svg" rel="icon" type="image/svg+xml" sizes="any" asp-append-version="true" />
-
-    <!-- google fonts -->
-    <link href="//fonts.googleapis.com/css2?family=Kumbh+Sans:wght@300;400;700&display=swap" rel="stylesheet">
-
-    <!-- Template CSS -->
-    <link rel="stylesheet" href="~/starter/assets/css/style-starter.css">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("hs-theme");
+                if (saved === "dark" || saved === "light") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />
 </head>

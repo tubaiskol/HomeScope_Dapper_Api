@@ -1,59 +1,21 @@
 ﻿@model List<ResultProductDto>?
 
-<style>
-    .w3l-news .deal-card {
-        overflow: hidden;
-        border-radius: 12px;
-    }
-
-    .w3l-news .deal-image-frame {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        height: 280px;
-        overflow: hidden;
-        background-color: #f1f3f5;
-    }
-
-    .w3l-news .deal-image {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        object-position: center;
-    }
-
-    .w3l-news .deal-badge {
-        position: absolute;
-        top: 14px;
-        left: 14px;
-        z-index: 2;
-        padding: 6px 10px;
-        border-radius: 6px;
-    }
-
-    .w3l-news .deal-info {
-        flex-grow: 1;
-    }
-
-    .w3l-news .deal-info h4 {
-        min-height: 2.7em;
-    }
-
-    .w3l-news .grids5-info.deal-card:hover img {
-        transform: none;
-    }
-</style>
-
-<div class="w3l-news" id="news">
-    <section id="grids5-block" class="py-5">
-        <div class="container py-lg-5 py-md-4 py-2">
-            <h3 class="title-big text-center">Today’s Property Deals</h3>
-            <div data-live-url="@Url.Action("Deals", "Default")"
-                 data-live-event="DealsChanged" data-live-subscribe="SubscribeDeals">
-                <partial name="~/Views/Default/_DealCards.cshtml" model="Model" />
+<section class="hs-section hs-section--warm" id="deals" aria-labelledby="deals-heading">
+    <div class="hs-container">
+        <div class="hs-section-head">
+            <div class="hs-section-head__copy">
+                <p class="hs-eyebrow">Live Highlights</p>
+                <h2 class="hs-section-title" id="deals-heading">Today’s Property Deals</h2>
+                <p class="hs-section-subtitle">
+                    Selected listings currently highlighted as deals of the day.
+                </p>
             </div>
         </div>
-    </section>
-</div>
+
+        <div data-live-url="@Url.Action("Deals", "Default")"
+             data-live-event="DealsChanged"
+             data-live-subscribe="SubscribeDeals">
+            <partial name="~/Views/Default/_DealCards.cshtml" model="Model" />
+        </div>
+    </div>
+</section>

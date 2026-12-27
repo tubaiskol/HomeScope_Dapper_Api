@@ -1,106 +1,203 @@
-﻿<header id="site-header" class="fixed-top">
-    <div class="container">
-        <nav class="navbar navbar-expand-lg stroke px-0">
-            <h1>
-                <a class="navbar-brand" href="index.html">
-                    <span class="fa fa-home"></span> Home Scope
-                </a>
-            </h1>
-            <!-- if logo is image enable this
-  <a class="navbar-brand" href="#index.html">
-      <img src="image-path" alt="Your logo" title="Your logo" style="height:35px;" />
-  </a> -->
-            <button class="navbar-toggler  collapsed bg-gradient" type="button" data-toggle="collapse"
-                    data-target="#navbarTogglerDemo02" aria-controls="navbarTogglerDemo02" aria-expanded="false"
-                    aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon fa icon-expand fa-bars"></span>
-                <span class="navbar-toggler-icon fa icon-close fa-times"></span>
+﻿@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var userName = User.Identity?.Name ?? "Account";
+    var isAdmin = isAuthenticated && User.IsInRole("Admin");
+    var isAgent = isAuthenticated && User.IsInRole("Agent");
+
+    var roleLabel = isAdmin ? "Administrator" : isAgent ? "Estate Agent" : "Member";
+    var destLabel = isAdmin ? "Admin Dashboard" : isAgent ? "Agent Dashboard" : "My Profile";
+    var savedCount = ViewBag.SavedCount is int count ? count : 0;
+    var isFavoritesPage = string.Equals(
+        ViewContext.RouteData.Values["controller"]?.ToString(),
+        "Favorites",
+        StringComparison.OrdinalIgnoreCase);
+
+    var initials = "HS";
+    if (!string.IsNullOrWhiteSpace(userName))
+    {
+        var parts = userName.Split(new[] { ' ', '.', '_', '-' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
+        {
+            initials = string.Concat(char.ToUpperInvariant(parts[0][0]), char.ToUpperInvariant(parts[1][0]));
+        }
+        else if (parts.Length == 1)
+        {
+            initials = parts[0].Length >= 2
+                ? parts[0][..2].ToUpperInvariant()
+                : parts[0].ToUpperInvariant();
+        }
+    }
+}
+
+<header class="hs-header" id="top">
+    <div class="hs-container hs-header__inner">
+        <a class="hs-brand" asp-area="" asp-controller="Default" asp-action="Index" aria-label="HomeScope home">
+            <svg class="hs-brand__symbol" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <path d="M9 17L18 9L27 17M11 16V26H25V16" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M6 11V6H11M25 6H30V11M30 25V30H25M11 30H6V25" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>HomeScope</span>
+        </a>
+
+        <nav class="hs-nav" aria-label="Primary navigation">
+            <a class="hs-nav__link" asp-area="" asp-controller="Default" asp-action="Index">Home</a>
+            <a class="hs-nav__link" asp-area="" asp-controller="Property" asp-action="Index">Listings</a>
+            <a class="hs-nav__link" asp-area="" asp-controller="Default" asp-action="Index" asp-fragment="cities">Cities</a>
+            <a class="hs-nav__link" asp-area="" asp-controller="Default" asp-action="Index" asp-fragment="deals">Deals</a>
+            <a class="hs-nav__link" asp-area="" asp-controller="Default" asp-action="Index" asp-fragment="about">About</a>
+            <a class="hs-nav__link" asp-area="" asp-controller="Contact" asp-action="Index">Contact</a>
+        </nav>
+
+        <div class="hs-header__right">
+            <button class="hs-theme-toggle"
+                    type="button"
+                    data-hs-theme-toggle
+                    aria-label="Switch to dark theme"
+                    aria-pressed="false"
+                    title="Toggle light and dark theme">
+                <svg class="hs-icon hs-theme-icon--moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5A6.8 6.8 0 0 0 20.5 14.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <svg class="hs-icon hs-theme-icon--sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+                    <path d="M12 3V5.5M12 18.5V21M3 12H5.5M18.5 12H21M5.64 5.64L7.4 7.4M16.6 16.6L18.36 18.36M18.36 5.64L16.6 7.4M7.4 16.6L5.64 18.36" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
             </button>
 
-            <div class="collapse navbar-collapse" id="navbarTogglerDemo02">
-                <ul class="navbar-nav ml-lg-5 mr-auto">
-                    <li class="nav-item @@home__active">
-                        <a class="nav-link" href="index.html">Home <span class="sr-only">(current)</span></a>
-                    </li>
-                    <li class="nav-item @@listing__active">
-                        <a class="nav-link" href="listing.html">Listing</a>
-                    </li>
-                    <li class="nav-item dropdown @@property__active">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
-                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Property <span class="fa fa-angle-down"></span>
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <a class="dropdown-item @@ps__active" href="property-single.html">Single property</a>
-                        </div>
-                    </li>
-                    <li class="nav-item dropdown active">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
-                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Pages <span class="fa fa-angle-down"></span>
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <a class="dropdown-item @@about__active" href="about.html">About us</a>
-                            <a class="dropdown-item active" href="contact.html">Contact us</a>
-                        </div>
-                    </li>
-                </ul>
-                @if (User.Identity?.IsAuthenticated == true)
+            <div class="hs-header__actions">
+                @if (isAuthenticated)
                 {
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <a asp-area="" asp-controller="Dashboard" asp-action="Index" class="nav-link">@User.Identity.Name</a>
-                    }
-                    else if (User.IsInRole("Agent"))
-                    {
-                        <a asp-area="EstateAgent" asp-controller="AgentDashboard" asp-action="Index" class="nav-link">@User.Identity.Name</a>
-                    }
-                    else
-                    {
-                        <a asp-area="" asp-controller="Profile" asp-action="Index" class="nav-link">@User.Identity.Name</a>
-                    }
-                    <form asp-area="" asp-controller="Login" asp-action="Logout" method="post">
-                        <button type="submit" class="btn btn-link">Sign out</button>
-                    </form>
+                    <a class="hs-header-saved @(isFavoritesPage ? "is-active" : null)"
+                       asp-area=""
+                       asp-controller="Favorites"
+                       asp-action="Index"
+                       aria-current="@(isFavoritesPage ? "page" : null)"
+                       title="Saved properties">
+                        <svg class="hs-icon" viewBox="0 0 24 24" fill="@(isFavoritesPage ? "currentColor" : "none")" aria-hidden="true">
+                            <path d="M12 20.5C12 20.5 4 15.2 4 9.5C4 6.7 6.2 4.5 9 4.5C10.7 4.5 12 5.4 12 5.4C12 5.4 13.3 4.5 15 4.5C17.8 4.5 20 6.7 20 9.5C20 15.2 12 20.5 12 20.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <span>Saved</span>
+                        <span class="hs-saved-badge" data-hs-saved-count @(savedCount > 0 ? null : "hidden")>@savedCount</span>
+                    </a>
+
+                    <div class="hs-account" id="hsAccountMenu">
+                        <button class="hs-account__trigger"
+                                id="hsAccountTrigger"
+                                type="button"
+                                aria-expanded="false"
+                                aria-haspopup="menu"
+                                aria-controls="hsAccountDropdown">
+                            <span class="hs-avatar" aria-hidden="true">@initials</span>
+                            <span class="hs-account__meta">
+                                <span class="hs-account__name">@userName</span>
+                                <span class="hs-account__role">@roleLabel</span>
+                            </span>
+                            <svg class="hs-account__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+
+                        <div class="hs-account__menu" id="hsAccountDropdown" role="menu" hidden>
+                            <div class="hs-account__menu-header">
+                                <strong>@userName</strong>
+                                <span>@roleLabel</span>
+                            </div>
+                            @if (isAdmin)
+                            {
+                                <a class="hs-account__item" role="menuitem" asp-area="" asp-controller="Dashboard" asp-action="Index">@destLabel</a>
+                            }
+                            else if (isAgent)
+                            {
+                                <a class="hs-account__item" role="menuitem" asp-area="EstateAgent" asp-controller="AgentDashboard" asp-action="Index">@destLabel</a>
+                            }
+                            else
+                            {
+                                <a class="hs-account__item" role="menuitem" asp-area="" asp-controller="Profile" asp-action="Index">@destLabel</a>
+                            }
+                            <a class="hs-account__item hs-account__item--saved" role="menuitem" asp-area="" asp-controller="Favorites" asp-action="Index">
+                                <span>Saved Properties</span>
+                                <span class="hs-saved-badge" data-hs-saved-count @(savedCount > 0 ? null : "hidden")>@savedCount</span>
+                            </a>
+                            <form class="hs-account__form" asp-area="" asp-controller="Login" asp-action="Logout" method="post">
+                                <button class="hs-account__item hs-account__item--danger" type="submit" role="menuitem">Sign out</button>
+                            </form>
+                        </div>
+                    </div>
                 }
                 else
                 {
-                    <a class="nav-link" asp-area="" asp-controller="Login" asp-action="Index">Sign in</a>
-                    <a class="nav-link" asp-area="" asp-controller="Login" asp-action="Register">Register</a>
-                }
-                <div class="top-quote mt-lg-0">
-                    <a href="#buytheme" class="btn btn-style btn-primary">
-                        <span class="fa fa-home"></span> Add listing
-                    </a>
-                </div>
-                <!--/search-right-->
-                <div class="search mx-3">
-                    <input class="search_box" type="checkbox" id="search_box">
-                    <label class="fa fa-search" for="search_box"></label>
-                    <div class="search_form">
-                        <form action="error.html" method="GET">
-                            <input type="text" placeholder="Search"><input type="submit" value="search">
-                        </form>
+                    <div class="hs-visitor-actions">
+                        <a class="hs-btn hs-btn--ghost" asp-area="" asp-controller="Login" asp-action="Index">Sign in</a>
+                        <a class="hs-btn hs-btn--primary" asp-area="" asp-controller="Login" asp-action="Register">Register</a>
                     </div>
-                </div>
-                <!--//search-right-->
+                }
             </div>
 
-            <!-- toggle switch for light and dark theme -->
-            <div class="mobile-position">
-                <nav class="navigation">
-                    <div class="theme-switch-wrapper">
-                        <label class="theme-switch" for="checkbox">
-                            <input type="checkbox" id="checkbox">
-                            <div class="mode-container">
-                                <i class="gg-sun"></i>
-                                <i class="gg-moon"></i>
-                            </div>
-                        </label>
+            <button class="hs-menu-toggle"
+                    id="hsMobileMenuToggle"
+                    type="button"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded="false"
+                    aria-controls="hsMobileDrawer">
+                <svg class="hs-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="hs-mobile-drawer" id="hsMobileDrawer" hidden>
+        <div class="hs-mobile-drawer__inner">
+            <nav class="hs-mobile-nav" aria-label="Mobile navigation">
+                <a class="hs-mobile-nav__link" asp-area="" asp-controller="Default" asp-action="Index">Home</a>
+                <a class="hs-mobile-nav__link" asp-area="" asp-controller="Property" asp-action="Index">All Listings</a>
+                @if (isAuthenticated)
+                {
+                    <a class="hs-mobile-nav__link" asp-area="" asp-controller="Favorites" asp-action="Index">
+                        <span>Saved Properties</span>
+                        <span class="hs-saved-badge" data-hs-saved-count @(savedCount > 0 ? null : "hidden")>@savedCount</span>
+                    </a>
+                }
+                <a class="hs-mobile-nav__link" asp-area="" asp-controller="Default" asp-action="Index" asp-fragment="cities">Explore Cities</a>
+                <a class="hs-mobile-nav__link" asp-area="" asp-controller="Default" asp-action="Index" asp-fragment="deals">Today’s Deals</a>
+                <a class="hs-mobile-nav__link" asp-area="" asp-controller="Default" asp-action="Index" asp-fragment="about">Who We Are</a>
+                <a class="hs-mobile-nav__link" asp-area="" asp-controller="Contact" asp-action="Index">Contact Us</a>
+            </nav>
+
+            @if (isAuthenticated)
+            {
+                <div class="hs-mobile-account">
+                    <div class="hs-mobile-account__user">
+                        <span class="hs-avatar" aria-hidden="true">@initials</span>
+                        <div class="hs-account__meta">
+                            <span class="hs-account__name">@userName</span>
+                            <span class="hs-account__role">@roleLabel</span>
+                        </div>
                     </div>
-                </nav>
-            </div>
-            <!-- //toggle switch for light and dark theme -->
-        </nav>
+                    @if (isAdmin)
+                    {
+                        <a class="hs-btn hs-btn--primary" asp-area="" asp-controller="Dashboard" asp-action="Index">@destLabel</a>
+                    }
+                    else if (isAgent)
+                    {
+                        <a class="hs-btn hs-btn--primary" asp-area="EstateAgent" asp-controller="AgentDashboard" asp-action="Index">@destLabel</a>
+                    }
+                    else
+                    {
+                        <a class="hs-btn hs-btn--primary" asp-area="" asp-controller="Profile" asp-action="Index">@destLabel</a>
+                    }
+                    <form asp-area="" asp-controller="Login" asp-action="Logout" method="post">
+                        <button class="hs-btn hs-btn--secondary" type="submit">Sign out</button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="hs-mobile-auth">
+                    <a class="hs-btn hs-btn--secondary" asp-area="" asp-controller="Login" asp-action="Index">Sign in</a>
+                    <a class="hs-btn hs-btn--primary" asp-area="" asp-controller="Login" asp-action="Register">Register</a>
+                </div>
+            }
+        </div>
     </div>
 </header>

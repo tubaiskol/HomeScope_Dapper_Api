@@ -1,51 +1,106 @@
-<section class="w3l-cover-3">
-    <div class="cover top-bottom">
-        <div class="container">
-            <div class="middle-section text-center">
-                <div class="section-width">
-                    <p>	A clearer view. A smarter move.</p>
-                    <h2>Discover your next property</h2>
-                    <div class="most-searches">
-                        <h4>Most Searches</h4>
-                        <ul>
-                            <li><a href="#link">Villa</a></li>
-                            <li><a href="#link">Apartment</a></li>
-                            <li><a href="#link">Office</a></li>
-                        </ul>
+@model HomeScope_Dapper_UI.Models.HomePage.HeroFeatureViewModel
+
+<section class="hs-hero hs-hero--search" aria-labelledby="hero-heading">
+    <div class="hs-hero__media">
+        <img class="hs-hero__img"
+             src="~/images/public/hero-home.jpg"
+             asp-append-version="true"
+             alt="Contemporary sunlit Mediterranean limestone residence with infinity pool overlooking the coast at golden hour"
+             fetchpriority="high" />
+        <div class="hs-hero__scrim" aria-hidden="true"></div>
+    </div>
+
+    <div class="hs-container hs-hero__content">
+        <div class="hs-hero__copy hs-hero__copy--wide">
+            <p class="hs-hero__eyebrow">A clearer view · A smarter move</p>
+            <h1 class="hs-hero__title" id="hero-heading">Discover your next property.</h1>
+
+            @if (Model.TopCategories.Count > 0)
+            {
+                <div class="hs-most-searches" aria-label="Most popular categories">
+                    <span class="hs-most-searches__label">Most Searches</span>
+                    <div class="hs-most-searches__links">
+                        @foreach (var category in Model.TopCategories)
+                        {
+                            <a asp-area="" asp-controller="Property" asp-action="Index" asp-route-category="@category">@category</a>
+                        }
                     </div>
-                    <form action="#" class="w3l-cover-3-gd" method="GET">
-                        <input type="search" name="text" placeholder="Enter keywords" required>
-                        <span class="input-group-btn">
-                            <select class="btn btn-default" name="ext" required>
-                                <option selected="">Office</option>
-                                <option>Villa</option>
-                                <option>Apartment</option>
-                                <option>Private house</option>
-                                <option>Building</option>
-                                <option>Shop</option>
-                                <option>Social housing</option>
-                                <option>Town house</option>
-                            </select>
-                        </span>
-                        <span class="input-group-btn">
-                            <select class="btn btn-default" name="ext" required>
-                                <option selected="">Select Country</option>
-                                <option>Australia</option>
-                                <option>London</option>
-                                <option>India</option>
-                                <option>Bangladesh</option>
-                                <option>Saudi Arabia</option>
-                                <option>America</option>
-                                <option>Srilanka</option>
-                            </select>
-                        </span>
-                        <button type="submit" class="btn-primary">Search</button>
-                    </form>
                 </div>
-                <section id="bottom" class="demo">
-                    <a href="#bottom"><span></span>Scroll</a>
-                </section>
-            </div>
+            }
+
+            <form class="hs-hero-search" asp-area="" asp-controller="Property" asp-action="Index" method="get" role="search" aria-label="Search properties">
+                <div class="hs-hero-search__field">
+                    <label class="visually-hidden" for="hero-q">Enter keywords</label>
+                    <input class="hs-hero-search__input"
+                           id="hero-q"
+                           type="search"
+                           name="q"
+                           placeholder="Enter keywords" />
+                </div>
+
+                <div class="hs-hero-search__field">
+                    <label class="visually-hidden" for="hero-category">Category</label>
+                    <select class="hs-hero-search__select" id="hero-category" name="category">
+                        <option value="">All Categories</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category">@category</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="hs-hero-search__field">
+                    <label class="visually-hidden" for="hero-city">City</label>
+                    <select class="hs-hero-search__select" id="hero-city" name="city">
+                        <option value="">All Cities</option>
+                        @foreach (var city in Model.Cities)
+                        {
+                            <option value="@city">@city</option>
+                        }
+                    </select>
+                </div>
+
+                <button class="hs-btn hs-btn--primary hs-hero-search__submit" type="submit">
+                    <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.8" />
+                        <path d="M16.5 16.5L13.2 13.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                    <span>Search</span>
+                </button>
+            </form>
+
+            @if (Model.TotalListings > 0)
+            {
+                <dl class="hs-hero-stats" aria-label="Catalog summary">
+                    <div class="hs-hero-stat">
+                        <dt>Active listings</dt>
+                        <dd>@Model.TotalListings</dd>
+                    </div>
+                    <div class="hs-hero-stat">
+                        <dt>Cities</dt>
+                        <dd>@Model.CityCount</dd>
+                    </div>
+                    <div class="hs-hero-stat">
+                        <dt>Categories</dt>
+                        <dd>@Model.CategoryCount</dd>
+                    </div>
+                    <div class="hs-hero-stat">
+                        <dt>Today’s deals</dt>
+                        <dd>@Model.DealsCount</dd>
+                    </div>
+                </dl>
+            }
         </div>
+    </div>
+
+    <div class="hs-hero__bottom">
+        <a class="hs-hero-scroll" href="#locations">
+            <span class="hs-hero-scroll__chevron" aria-hidden="true">
+                <svg class="hs-icon" viewBox="0 0 20 20" fill="none">
+                    <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </span>
+            <span>Scroll</span>
+        </a>
     </div>
 </section>

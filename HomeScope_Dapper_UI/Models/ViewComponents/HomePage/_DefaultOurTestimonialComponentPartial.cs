@@ -1,32 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
+﻿using HomeScope_Dapper_UI.DTOs.TestimonialDTOs;
+using HomeScope_Dapper_UI.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HomeScope_Dapper_UI.Models.ViewComponents.HomePage
 {
-    public class _DefaultOurTestimonialComponentPartial : ViewComponent
+    public class _DefaultOurTestimonialComponentPartial(AdminApiClient apiClient) : ViewComponent
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-
-        public _DefaultOurTestimonialComponentPartial(IHttpClientFactory httpClientFactory)
-        {
-            _httpClientFactory = httpClientFactory;
-        }
-
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            var httpClient = _httpClientFactory.CreateClient();
-            var response = await httpClient.GetAsync("https://localhost:44311/api/Testimonials");
-            if (response.IsSuccessStatusCode)
-            {
-                var jsonData = await response.Content.ReadAsStringAsync();
-                var testimonials = JsonSerializer.Deserialize<List<DTOs.TestimonialDTOs.ResultTestimonialDto>>(jsonData, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
-                return View(testimonials);
-
-            }
-            return View();
+            var testimonials = await apiClient.GetAsync<List<ResultTestimonialDto>>("Testimonials", HttpContext.RequestAborted);
+            return View(testimonials);
         }
     }
 }

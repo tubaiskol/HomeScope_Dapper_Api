@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 56" fill="none">
+  <g stroke="#221E1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22H32"/>
+    <path d="M12 29H40"/>
+    <path d="M12 36H26"/>
+    <path d="M35 16L41 22"/>
+  </g>
+  <text x="51" y="29" fill="#221E1A" font-family="Manrope, system-ui, sans-serif" font-size="14.5" font-weight="800" letter-spacing="2.2">TERRA</text>
+  <text x="51" y="42" fill="#605953" font-family="Manrope, system-ui, sans-serif" font-size="8.5" font-weight="700" letter-spacing="2.4">PROPERTIES</text>
+</svg>

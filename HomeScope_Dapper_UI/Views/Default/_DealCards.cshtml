@@ -1,32 +1,141 @@
+@using System.Globalization
+@inject HomeScope_Dapper_UI.Services.PublicCatalogRequestCache CatalogCache
 @model List<ResultProductDto>?
+
+@{
+    const int MaxHomeDeals = 3;
+    var priceCulture = CultureInfo.GetCultureInfo("tr-TR");
+    var favoriteIds = await CatalogCache.GetCurrentUserFavoriteIdsAsync(Context.RequestAborted);
+}
 
 @if (Model is null)
 {
-    <p class="text-center text-muted mt-4">Property deals are temporarily unavailable.</p>
+    <div class="hs-empty-state" role="status">
+        <div class="hs-empty-state__icon" aria-hidden="true">
+            <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                <path d="M4 11.5V4H11.5L20 12.5L12.5 20L4 11.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="8.5" cy="8.5" r="1.25" fill="currentColor" />
+            </svg>
+        </div>
+        <h3 class="hs-empty-state__title">Property deals are temporarily unavailable</h3>
+        <p class="hs-empty-state__copy">
+            We couldn’t load today’s highlighted deals right now. Browse the main catalog to view current properties.
+        </p>
+        <a class="hs-btn hs-btn--secondary" asp-area="" asp-controller="Property" asp-action="Index">Browse all listings</a>
+    </div>
 }
 else if (Model.Count == 0)
 {
-    <p class="text-center text-muted mt-4">There are no property deals available today.</p>
+    <div class="hs-empty-state" role="status">
+        <div class="hs-empty-state__icon" aria-hidden="true">
+            <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                <path d="M4 11.5V4H11.5L20 12.5L12.5 20L4 11.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="8.5" cy="8.5" r="1.25" fill="currentColor" />
+            </svg>
+        </div>
+        <h3 class="hs-empty-state__title">No property deals available today</h3>
+        <p class="hs-empty-state__copy">
+            There are no featured deals right now. Browse the full catalog to see all available properties for sale and rent.
+        </p>
+        <a class="hs-btn hs-btn--secondary" asp-area="" asp-controller="Property" asp-action="Index">Browse all listings</a>
+    </div>
 }
 else
 {
-    <div class="row mt-lg-5 mt-4 pt-3 justify-content-center align-items-stretch">
-        @foreach (var product in Model)
+    var visibleDeals = Model.Take(MaxHomeDeals).ToList();
+
+    <div class="hs-listings-grid">
+        @foreach (var product in visibleDeals)
         {
-            <div class="col-lg-4 col-md-6 mt-4">
-                <div class="grids5-info deal-card h-100 d-flex flex-column">
-                    <div class="deal-image-frame">
-                        <span class="badge bg-warning text-dark deal-badge">Deal of the day</span>
-                        <img src="@product.CoverImage" alt="@product.Title" class="img-fluid news-image deal-image" />
+            var isRent = string.Equals(product.Type?.Trim(), "For Rent", StringComparison.OrdinalIgnoreCase);
+            var badgeClass = isRent ? "hs-badge--rent" : "hs-badge--sale";
+            var typeLabel = string.IsNullOrWhiteSpace(product.Type) ? "Listing" : product.Type;
+            var locationText = string.Join(", ", new[] { product.District, product.City }
+                .Where(value => !string.IsNullOrWhiteSpace(value)));
+            if (string.IsNullOrWhiteSpace(locationText))
+            {
+                locationText = product.Address ?? string.Empty;
+            }
+
+            <article class="hs-card">
+                <div class="hs-card__media">
+                    <span class="hs-deal-tag">
+                        <span class="hs-deal-tag__dot" aria-hidden="true"></span>
+                        Deal of the day
+                    </span>
+                    <partial name="_FavoriteButton" model="new HomeScope_Dapper_UI.Models.Property.FavoriteButtonViewModel(product.ProductId, product.Title, favoriteIds.Contains(product.ProductId))" />
+                    @if (!string.IsNullOrWhiteSpace(product.CoverImage))
+                    {
+                        <img class="hs-card__img"
+                             src="@product.CoverImage"
+                             alt="@product.Title"
+                             loading="lazy"
+                             decoding="async" />
+                    }
+                    else
+                    {
+                        <div class="hs-card__placeholder" aria-hidden="true">
+                            <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                                <path d="M3 10.5L12 3L21 10.5M5 9.5V20H19V9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                    }
+                </div>
+
+                <div class="hs-card__body">
+                    <div class="hs-card__meta">
+                        <span class="hs-badge @badgeClass">@typeLabel</span>
+                        @if (!string.IsNullOrWhiteSpace(product.CategoryName))
+                        {
+                            <span class="hs-card__category">@product.CategoryName</span>
+                        }
                     </div>
-                    <div class="blog-info deal-info">
-                        <span class="category">@product.CategoryName · @product.Type</span>
-                        <h4><a asp-controller="Property" asp-action="Details" asp-route-id="@product.ProductId">@product.Title</a></h4>
-                        <p>@product.Address, @product.District, @product.City</p>
-                        <p class="fw-bold">@product.Price.ToString("N2")</p>
+
+                    <h3 class="hs-card__title">
+                        <a asp-area="" asp-controller="Property" asp-action="Details" asp-route-id="@product.ProductId">@product.Title</a>
+                    </h3>
+
+                    @if (!string.IsNullOrWhiteSpace(locationText))
+                    {
+                        <p class="hs-card__location">
+                            <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <path d="M10 17.5C10 17.5 15.5 12.8 15.5 8.5C15.5 5.46 13.04 3 10 3C6.96 3 4.5 5.46 4.5 8.5C4.5 12.8 10 17.5 10 17.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="10" cy="8.5" r="2" stroke="currentColor" stroke-width="1.6" />
+                            </svg>
+                            <span>@locationText</span>
+                        </p>
+                    }
+
+                    <div class="hs-card__footer">
+                        <div class="hs-price">
+                            <span class="hs-price__amount">@product.Price.ToString("N2", priceCulture)&nbsp;₺</span>
+                            @if (isRent)
+                            {
+                                <span class="hs-price__unit">/ month</span>
+                            }
+                        </div>
+                        <span class="hs-card__cta" aria-hidden="true">
+                            <span>View details</span>
+                            <svg class="hs-icon" viewBox="0 0 20 20" fill="none">
+                                <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </span>
                     </div>
                 </div>
-            </div>
+            </article>
         }
+    </div>
+
+    <div class="hs-section-footer">
+        <a class="hs-btn hs-btn--secondary hs-btn--lg"
+           asp-area=""
+           asp-controller="Property"
+           asp-action="Index"
+           asp-route-dealsOnly="true">
+            <span>@(Model.Count > MaxHomeDeals ? $"See all {Model.Count} deals" : "See all deals")</span>
+            <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </a>
     </div>
 }

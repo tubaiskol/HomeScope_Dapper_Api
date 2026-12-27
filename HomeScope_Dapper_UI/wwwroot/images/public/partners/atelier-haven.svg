@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 56" fill="none">
+  <g stroke="#221E1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="16" width="24" height="24" rx="2"/>
+    <path d="M14 28H38"/>
+    <path d="M26 16V40"/>
+  </g>
+  <text x="48" y="29" fill="#221E1A" font-family="Manrope, system-ui, sans-serif" font-size="13.5" font-weight="800" letter-spacing="2">ATELIER</text>
+  <text x="48" y="42" fill="#605953" font-family="Manrope, system-ui, sans-serif" font-size="8.5" font-weight="700" letter-spacing="3.2">HAVEN</text>
+</svg>

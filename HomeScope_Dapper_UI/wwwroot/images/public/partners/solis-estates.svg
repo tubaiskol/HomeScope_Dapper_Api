@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 56" fill="none">
+  <g stroke="#221E1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 35C13 24.5 19.5 17 27 17C34.5 17 41 24.5 41 35"/>
+    <path d="M19 35C19 28 22.5 23 27 23C31.5 23 35 28 35 35"/>
+    <path d="M10 35H44"/>
+  </g>
+  <text x="54" y="29" fill="#221E1A" font-family="Manrope, system-ui, sans-serif" font-size="14.5" font-weight="800" letter-spacing="2.2">SOLIS</text>
+  <text x="54" y="42" fill="#605953" font-family="Manrope, system-ui, sans-serif" font-size="8.5" font-weight="700" letter-spacing="2.8">ESTATES</text>
+</svg>

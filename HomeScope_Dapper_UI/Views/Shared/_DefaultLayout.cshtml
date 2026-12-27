@@ -1,29 +1,33 @@
 ﻿@{
     Layout = null;
+    var favoriteError = TempData["FavoriteError"] as string;
 }
 
 <!doctype html>
 <html lang="en">
 @await Component.InvokeAsync("_HeaderViewComponentPartial")
 
-<body>
+<body class="hs-public">
+    <a class="hs-skip-link" href="#main-content">Skip to content</a>
 
-    <!--header-->
     @await Component.InvokeAsync("_NavbarViewComponentPartial")
-    <!--/header-->
-    <section class="w3l-about-breadcrumb">
-        <div class="breadcrumb-bg breadcrumb-bg-about pt-5">
-            <div class="container pt-lg-5 py-3">
+
+    @if (!string.IsNullOrWhiteSpace(favoriteError))
+    {
+        <div class="hs-global-alert-wrap">
+            <div class="hs-container">
+                <div class="hs-alert hs-alert--error" role="alert">@favoriteError</div>
             </div>
         </div>
-    </section>
-    
-    <!-- contacts -->
-    @RenderBody()
-<!-- //contacts -->
-<!-- footers 20 -->
+    }
+
+    <div class="hs-page-main" id="main-content">
+        @RenderBody()
+    </div>
+
+    <div class="hs-toast" id="hsFavToast" role="status" aria-live="polite" hidden></div>
+
     @await Component.InvokeAsync("_DefaultFooterComponentPartial")
-<!-- jQuery and Bootstrap JS -->
     @await Component.InvokeAsync("_DefaultScriptComponentPartial")
     @await RenderSectionAsync("Scripts", required: false)
 </body>

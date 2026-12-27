@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 56" fill="none">
+  <g stroke="#221E1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="15" width="9" height="24" rx="1"/>
+    <rect x="27" y="21" width="11" height="18" rx="1"/>
+    <path d="M10 39H42"/>
+  </g>
+  <text x="52" y="29" fill="#221E1A" font-family="Manrope, system-ui, sans-serif" font-size="14.5" font-weight="800" letter-spacing="2.2">KORA</text>
+  <text x="52" y="42" fill="#605953" font-family="Manrope, system-ui, sans-serif" font-size="8.5" font-weight="700" letter-spacing="2.4">ARCHITECTS</text>
+</svg>

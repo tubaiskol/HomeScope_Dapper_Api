@@ -1,53 +1,91 @@
-﻿@model List<ResultTestimonialDto>
-<section class="w3l-index3" id="about">
-    <div class="midd-w3 py-5">
-        <div class="container pb-lg-5 pb-md-4 pb-2">
-            <div class="row">
-                <div class="col-lg-5 pr-lg-0">
-                    <div class="w3l-left-img1">
-                    </div>
+﻿@model List<ResultTestimonialDto>?
+
+@if (Model is { Count: > 0 })
+{
+    var clientCount = Model.Count;
+
+    <section class="hs-section" id="testimonials" aria-labelledby="reviews-heading">
+        <div class="hs-container">
+            <div class="hs-clients-card" data-hs-carousel>
+                <div class="hs-clients-card__media">
+                    <img class="hs-clients-card__img"
+                         src="~/images/public/client-story.jpg"
+                         asp-append-version="true"
+                         alt="Couple smiling while reviewing home floor plans in a sunlit modern living room"
+                         loading="lazy"
+                         decoding="async" />
                 </div>
-                <div class="col-lg-7 pl-lg-0">
-                    <div class="w3l-right-info">
-                        <h6 class="title-small">Our Clients</h6>
-                        <div class="client-grid">
-                            <div class="client-title">
-                                <h3 class="title-big">Relationships That Matter</h3>
-                            </div>
-                            <div class="clients-info">
-                                <h3 class="title-big">45,200</h3>
-                                <p>Satisfied customers</p>
-                            </div>
-                        </div>
 
-                        <div class="w3l-clients" id="testimonials">
-                            <div id="owl-demo1" class="owl-carousel owl-theme mt-4 pt-2 mb-4">
-                                @foreach (var testimonial in Model)
+                <div class="hs-clients-card__body">
+                    <p class="hs-eyebrow">Our Clients</p>
+
+                    <div class="hs-clients-card__header">
+                        <h2 class="hs-section-title" id="reviews-heading">Relationships That Matter</h2>
+                        <div class="hs-clients-stat">
+                            <strong class="hs-clients-stat__value">@clientCount</strong>
+                            <span class="hs-clients-stat__label">@(clientCount == 1 ? "Client review" : "Client reviews")</span>
+                        </div>
+                    </div>
+
+                    <div class="hs-carousel-viewport" aria-live="polite">
+                        @for (var i = 0; i < Model.Count; i++)
+                        {
+                            var testimonial = Model[i];
+                            var heading = string.IsNullOrWhiteSpace(testimonial.Title)
+                                ? testimonial.NameSurname
+                                : $"{testimonial.NameSurname} – {testimonial.Title}";
+
+                            <article class="hs-carousel-slide @(i == 0 ? "is-active" : null)"
+                                     data-hs-slide="@i"
+                                     aria-hidden="@(i == 0 ? "false" : "true")"
+                                     @(i == 0 ? null : "hidden")>
+                                <h3 class="hs-carousel-slide__name">@heading</h3>
+                                @if (!string.IsNullOrWhiteSpace(testimonial.Profession))
                                 {
-                                    <div class="item">
-                                        <div class="testimonial-content">
-                                            <div class="testimonial">
-                                                <div class="testi-des">
-                                                    <div class="peopl align-self">
-                                                        <h4>@testimonial.NameSurname - @testimonial.Title</h4>
-                                                        <p class="indentity">@testimonial.Profession</p>
-                                                    </div>
-                                                </div>
-                                                <blockquote>
-                                                    <q>@testimonial.Comment</q>
-                                                </blockquote>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <p class="hs-carousel-slide__role">@testimonial.Profession</p>
                                 }
+                                <blockquote class="hs-carousel-slide__quote">
+                                    “@testimonial.Comment”
+                                </blockquote>
+                            </article>
+                        }
+                    </div>
 
+                    @if (Model.Count > 1)
+                    {
+                        <div class="hs-carousel-controls">
+                            <div class="hs-carousel-dots" role="tablist" aria-label="Client testimonials">
+                                @for (var i = 0; i < Model.Count; i++)
+                                {
+                                    <button class="hs-carousel-dot @(i == 0 ? "is-active" : null)"
+                                            type="button"
+                                            role="tab"
+                                            aria-selected="@(i == 0 ? "true" : "false")"
+                                            aria-label="Show testimonial @(i + 1) of @Model.Count"
+                                            data-hs-dot="@i"></button>
+                                }
+                            </div>
+
+                            <div class="hs-carousel-arrows">
+                                <button class="hs-icon-btn" type="button" data-hs-prev aria-label="Previous testimonial">
+                                    <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                        <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </button>
+                                <button class="hs-icon-btn" type="button" data-hs-next aria-label="Next testimonial">
+                                    <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                        <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </button>
                             </div>
                         </div>
+                    }
 
-                        <a href="#agents" class="btn btn-style btn-primary mt-5">Contact our agents</a>
+                    <div class="hs-clients-card__actions">
+                        <a class="hs-btn hs-btn--primary" asp-area="" asp-controller="Contact" asp-action="Index" asp-route-subject="Property Inquiry">Contact our agents</a>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+}

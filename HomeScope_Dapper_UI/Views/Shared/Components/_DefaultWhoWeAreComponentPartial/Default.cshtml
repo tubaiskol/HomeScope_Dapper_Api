@@ -1,32 +1,57 @@
-﻿@model List<ResultServiceDto>
-<section class="w3l-index3" id="about">
-    <div class="midd-w3 pb-5">
-        <div class="container pb-lg-5 pb-md-4 pb-2">
-            <div class="row">
-                <div class="col-lg-5 pr-lg-0">
-                    <div class="w3l-left-img">
-                    </div>
-                </div>
-                <div class="col-lg-7 pl-lg-0">
-                    <div class="w3l-right-info">
-                        <h6 class="title-small">@ViewBag.title</h6>
-                        <h3 class="title-big">@ViewBag.subtitle</h3>
-                        <p class="mt-4">
-                           @ViewBag.description1
-                        </p>
-                        <p class="mt-3">
-                            @ViewBag.description2
-                        </p>
-                        <ul class="w3l-right-book w3l-right-book-grid mt-md-5 mt-4">
-                            @foreach (var service in Model)
-                            {
-                                <li><span class="fa fa-check" aria-hidden="true"></span>@service.ServiceName</li>
-                            }
-                        </ul>
-                        <a href="#services" class="btn btn-style btn-primary mt-4">Get to Know Us</a>
-                    </div>
-                </div>
-            </div>
-        </div>
+﻿@model List<ResultServiceDto>?
+
+@{
+    var eyebrow = ViewBag.title as string;
+    var subtitle = ViewBag.subtitle as string;
+    var description1 = ViewBag.description1 as string;
+    var description2 = ViewBag.description2 as string;
+}
+
+<div class="hs-about-shell">
+    <div class="hs-about__media">
+        <img class="hs-about__img"
+             src="~/starter/assets/images/who.jpg"
+             asp-append-version="true"
+             alt="Homebuyer reviewing property listings on a laptop in warm natural light"
+             loading="lazy"
+             decoding="async" />
     </div>
-</section>
+
+    <div class="hs-about__body">
+        <p class="hs-eyebrow">@(string.IsNullOrWhiteSpace(eyebrow) ? "Who We Are" : eyebrow)</p>
+        <h2 class="hs-section-title" id="about-heading">
+            @(string.IsNullOrWhiteSpace(subtitle) ? "Clear property details, built for confident decisions" : subtitle)
+        </h2>
+
+        @if (!string.IsNullOrWhiteSpace(description1) || !string.IsNullOrWhiteSpace(description2))
+        {
+            <div class="hs-about__paragraphs">
+                @if (!string.IsNullOrWhiteSpace(description1))
+                {
+                    <p>@description1</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(description2))
+                {
+                    <p>@description2</p>
+                }
+            </div>
+        }
+
+        @if (Model is { Count: > 0 })
+        {
+            <ul class="hs-service-checklist" aria-label="HomeScope services">
+                @foreach (var service in Model)
+                {
+                    <li>
+                        <span class="hs-check-badge" aria-hidden="true">
+                            <svg class="hs-icon" viewBox="0 0 16 16" fill="none">
+                                <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </span>
+                        <span>@service.ServiceName</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
