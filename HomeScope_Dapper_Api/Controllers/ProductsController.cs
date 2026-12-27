@@ -78,6 +78,11 @@ namespace HomeScope_Dapper_Api.Controllers
             => _productRepository.GetDealsAsync(cancellationToken);
 
         [AllowAnonymous]
+        [HttpGet("search")]
+        public Task<PagedProductSearchResultDto> Search([FromQuery] ProductSearchQueryDto query, CancellationToken cancellationToken)
+            => _productRepository.SearchProductsAsync(query ?? new ProductSearchQueryDto(), cancellationToken);
+
+        [AllowAnonymous]
         [HttpGet("{productId:int}/with-category")]
         public async Task<ActionResult<ResultProductWithCategoryDto>> GetProductWithCategory(int productId, CancellationToken cancellationToken)
         {
@@ -155,6 +160,99 @@ namespace HomeScope_Dapper_Api.Controllers
 
             var products = await _productRepository.GetProductsByUserIdAsync(userId, cancellationToken);
             return Ok(products);
+        }
+
+        [Authorize(Roles = "Agent")]
+        [HttpGet("mine/{productId:int:min(1)}")]
+        public async Task<ActionResult<ResultProductDto>> GetMyProductById(int productId, CancellationToken cancellationToken)
+        {
+            if (_currentUser.UserId is not { } userId)
+                return Unauthorized();
+            var ownEmployeeId = await _users.GetEmployeeIdAsync(userId, cancellationToken);
+            if (ownEmployeeId is null)
+                return Forbid();
+
+            var ownership = await _productRepository.GetProductOwnershipAsync(productId, cancellationToken);
+            if (!ownership.Exists)
+                return NotFound();
+            if (ownership.EmployeeId != ownEmployeeId.Value)
+                return Forbid();
+
+            var product = await _productRepository.GetProductByIdForEmployeeAsync(productId, ownEmployeeId.Value, cancellationToken);
+            return product is null ? NotFound() : Ok(product);
+        }
+
+        [Authorize(Roles = "Agent")]
+        [HttpPost("mine")]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        public async Task<IActionResult> CreateMyProduct(CreateProductDto createProductDto, CancellationToken cancellationToken)
+        {
+            if (_currentUser.UserId is not { } userId)
+                return Unauthorized();
+            var ownEmployeeId = await _users.GetEmployeeIdAsync(userId, cancellationToken);
+            if (ownEmployeeId is null)
+                return Forbid();
+
+            if (!await ValidateCategoryAsync(createProductDto.CategoryId))
+                return ValidationProblem();
+
+            createProductDto.DealOfTheDay = false;
+            var productId = await _productRepository.CreateProductForEmployeeAsync(ownEmployeeId.Value, createProductDto, cancellationToken);
+            await _notifications.ProductsChangedAsync(false, productId);
+            return CreatedAtAction(nameof(GetMyProductById), new { productId }, new { productId });
+        }
+
+        [Authorize(Roles = "Agent")]
+        [HttpPut("mine/{productId:int:min(1)}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        public async Task<IActionResult> UpdateMyProduct(int productId, UpdateProductDto updateProductDto, CancellationToken cancellationToken)
+        {
+            if (_currentUser.UserId is not { } userId)
+                return Unauthorized();
+            var ownEmployeeId = await _users.GetEmployeeIdAsync(userId, cancellationToken);
+            if (ownEmployeeId is null)
+                return Forbid();
+
+            if (!await ValidateCategoryAsync(updateProductDto.CategoryId))
+                return ValidationProblem();
+
+            var ownership = await _productRepository.GetProductOwnershipAsync(productId, cancellationToken);
+            if (!ownership.Exists)
+                return NotFound();
+            if (ownership.EmployeeId != ownEmployeeId.Value)
+                return Forbid();
+
+            var wasDeal = await _productRepository.UpdateProductForEmployeeAsync(productId, ownEmployeeId.Value, updateProductDto, cancellationToken);
+            if (wasDeal is null)
+                return NotFound();
+
+            await _notifications.ProductsChangedAsync(wasDeal.Value, productId);
+            return NoContent();
+        }
+
+        [Authorize(Roles = "Agent")]
+        [HttpDelete("mine/{productId:int:min(1)}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        public async Task<IActionResult> DeleteMyProduct(int productId, CancellationToken cancellationToken)
+        {
+            if (_currentUser.UserId is not { } userId)
+                return Unauthorized();
+            var ownEmployeeId = await _users.GetEmployeeIdAsync(userId, cancellationToken);
+            if (ownEmployeeId is null)
+                return Forbid();
+
+            var ownership = await _productRepository.GetProductOwnershipAsync(productId, cancellationToken);
+            if (!ownership.Exists)
+                return NotFound();
+            if (ownership.EmployeeId != ownEmployeeId.Value)
+                return Forbid();
+
+            var wasDeal = await _productRepository.DeleteProductForEmployeeAsync(productId, ownEmployeeId.Value, cancellationToken);
+            if (wasDeal is null)
+                return NotFound();
+
+            await _notifications.ProductsChangedAsync(wasDeal.Value, productId);
+            return NoContent();
         }
     }
 }

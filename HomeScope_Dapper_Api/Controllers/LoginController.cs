@@ -6,6 +6,7 @@ using HomeScope_Dapper_Api.Tools;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace HomeScope_Dapper_Api.Controllers
 {
@@ -15,6 +16,7 @@ namespace HomeScope_Dapper_Api.Controllers
     public class LoginController(IUserRepository users, IPasswordHasher<AppUser> passwordHasher, IConfiguration configuration) : ControllerBase
     {
         [HttpPost("register")]
+        [EnableRateLimiting("auth")]
         public async Task<IActionResult> Register(CreateRegisterDto dto, CancellationToken cancellationToken)
         {
             var user = new AppUser { UserName = dto.Username };
@@ -26,6 +28,7 @@ namespace HomeScope_Dapper_Api.Controllers
         }
 
         [HttpPost("login")]
+        [EnableRateLimiting("auth")]
         public async Task<IActionResult> Login(CreateLoginDto dto, CancellationToken cancellationToken)
         {
             var user = await users.FindByUsernameAsync(dto.Username, cancellationToken);

@@ -5,6 +5,7 @@ using HomeScope_Dapper_Api.Repositories.ContactRepository;
 using Microsoft.AspNetCore.Mvc;
 
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace HomeScope_Dapper_Api.Controllers
 {
@@ -35,9 +36,16 @@ namespace HomeScope_Dapper_Api.Controllers
 
         [AllowAnonymous]
         [HttpPost]
+        [EnableRateLimiting("contact")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateContact(CreateContactDto contactDto)
         {
+            contactDto.Name = contactDto.Name.Trim();
+            contactDto.Subject = contactDto.Subject.Trim();
+            contactDto.Email = contactDto.Email.Trim();
+            contactDto.Message = contactDto.Message.Trim();
+            contactDto.SendDate = DateTime.UtcNow;
+
             var contactId = await contactRepository.CreateContactAsync(contactDto);
             await notifications.MessagesChangedAsync();
             return CreatedAtAction(nameof(GetContactById), new { contactId }, new { contactId });
