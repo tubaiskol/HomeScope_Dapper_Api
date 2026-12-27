@@ -1,0 +1,333 @@
+@using System.Globalization
+@model HomeScope_Dapper_UI.Models.Property.PropertyListingsViewModel
+
+@{
+    ViewData["Title"] = Model.DealsOnly ? "Today’s Property Deals" : "All Property Listings";
+    Layout = "~/Views/Shared/_DefaultLayout.cshtml";
+    var priceCulture = CultureInfo.GetCultureInfo("tr-TR");
+
+    Dictionary<string, string?> PageRoute(int targetPage) => new()
+    {
+        ["q"] = string.IsNullOrWhiteSpace(Model.Query) ? null : Model.Query,
+        ["category"] = string.IsNullOrWhiteSpace(Model.Category) ? null : Model.Category,
+        ["city"] = string.IsNullOrWhiteSpace(Model.City) ? null : Model.City,
+        ["type"] = string.IsNullOrWhiteSpace(Model.Type) ? null : Model.Type,
+        ["dealsOnly"] = Model.DealsOnly ? "true" : null,
+        ["sort"] = Model.Sort == "newest" ? null : Model.Sort,
+        ["page"] = targetPage > 1 ? targetPage.ToString(CultureInfo.InvariantCulture) : null
+    };
+}
+
+<main>
+    <section class="hs-catalog-hero">
+        <div class="hs-container">
+            <div class="hs-catalog-hero__top">
+                <div>
+                    <p class="hs-eyebrow">@(Model.DealsOnly ? "Live Highlights" : "Property Catalog")</p>
+                    <h1 class="hs-catalog-hero__title">
+                        @(Model.DealsOnly ? "Today’s Property Deals" : "All Property Listings")
+                    </h1>
+                    <p class="hs-section-subtitle">
+                        Filter residential and commercial listings by keyword, category, city, or transaction type.
+                    </p>
+                </div>
+                <a class="hs-btn hs-btn--secondary" asp-area="" asp-controller="Default" asp-action="Index">
+                    <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M15.5 10H4.5M4.5 10L9 5.5M4.5 10L9 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span>Back to home</span>
+                </a>
+            </div>
+
+            <form class="hs-filter-bar" asp-area="" asp-controller="Property" asp-action="Index" method="get" role="search" aria-label="Filter property listings">
+                <div class="hs-filter-field hs-filter-field--search">
+                    <label class="hs-filter-label" for="filter-q">Keyword</label>
+                    <input class="hs-input"
+                           id="filter-q"
+                           type="search"
+                           name="q"
+                           value="@Model.Query"
+                           placeholder="Title, district, street..." />
+                </div>
+
+                <div class="hs-filter-field">
+                    <label class="hs-filter-label" for="filter-type">Type</label>
+                    <select class="hs-select" id="filter-type" name="type">
+                        <option value="">All types</option>
+                        <option value="For Sale" selected="@(string.Equals(Model.Type, "For Sale", StringComparison.OrdinalIgnoreCase))">For Sale</option>
+                        <option value="For Rent" selected="@(string.Equals(Model.Type, "For Rent", StringComparison.OrdinalIgnoreCase))">For Rent</option>
+                    </select>
+                </div>
+
+                <div class="hs-filter-field">
+                    <label class="hs-filter-label" for="filter-category">Category</label>
+                    <select class="hs-select" id="filter-category" name="category">
+                        <option value="">All categories</option>
+                        @foreach (var cat in Model.AvailableCategories)
+                        {
+                            <option value="@cat" selected="@(string.Equals(Model.Category, cat, StringComparison.OrdinalIgnoreCase))">@cat</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="hs-filter-field">
+                    <label class="hs-filter-label" for="filter-city">City</label>
+                    <select class="hs-select" id="filter-city" name="city">
+                        <option value="">All cities</option>
+                        @foreach (var cityName in Model.AvailableCities)
+                        {
+                            <option value="@cityName" selected="@(string.Equals(Model.City, cityName, StringComparison.OrdinalIgnoreCase))">@cityName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="hs-filter-field">
+                    <label class="hs-filter-label" for="filter-sort">Sort</label>
+                    <select class="hs-select" id="filter-sort" name="sort">
+                        <option value="newest" selected="@(Model.Sort == "newest")">Newest first</option>
+                        <option value="price_asc" selected="@(Model.Sort == "price_asc")">Price: Low to High</option>
+                        <option value="price_desc" selected="@(Model.Sort == "price_desc")">Price: High to Low</option>
+                    </select>
+                </div>
+
+                <div class="hs-filter-footer">
+                    <label class="hs-checkbox">
+                        <input type="checkbox" name="dealsOnly" value="true" checked="@Model.DealsOnly" />
+                        <span>Deals of the day only</span>
+                    </label>
+
+                    <div class="hs-filter-actions">
+                        @if (Model.HasActiveFilters || Model.Sort != "newest")
+                        {
+                            <a class="hs-btn hs-btn--ghost" asp-area="" asp-controller="Property" asp-action="Index">Clear filters</a>
+                        }
+                        <button class="hs-btn hs-btn--primary" type="submit">Apply filters</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="hs-section hs-section--catalog" aria-labelledby="catalog-results-heading">
+        <div class="hs-container">
+            <div class="hs-catalog-meta">
+                <h2 class="hs-catalog-meta__title" id="catalog-results-heading">
+                    @if (Model.IsUnavailable)
+                    {
+                        <text>Catalog unavailable</text>
+                    }
+                    else if (Model.TotalCount == 0)
+                    {
+                        <text>0 matching listings</text>
+                    }
+                    else
+                    {
+                        <text>Showing @Model.StartItem–@Model.EndItem of @Model.TotalCount @(Model.TotalCount == 1 ? "listing" : "listings")</text>
+                    }
+                </h2>
+                @if (Model.TotalPages > 1)
+                {
+                    <p class="hs-section-note">Page @Model.CurrentPage of @Model.TotalPages</p>
+                }
+            </div>
+
+            @if (Model.IsUnavailable)
+            {
+                <div class="hs-empty-state" role="status">
+                    <div class="hs-empty-state__icon" aria-hidden="true">
+                        <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                            <path d="M3 10.5L12 3L21 10.5M5 9.5V20H19V9.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <h3 class="hs-empty-state__title">Listings are temporarily unavailable</h3>
+                    <p class="hs-empty-state__copy">
+                        Could not reach the listings service right now. Please try again shortly.
+                    </p>
+                </div>
+            }
+            else if (Model.Items.Count == 0)
+            {
+                <div class="hs-empty-state" role="status">
+                    <div class="hs-empty-state__icon" aria-hidden="true">
+                        <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7" />
+                            <path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h3 class="hs-empty-state__title">No properties match your filters</h3>
+                    <p class="hs-empty-state__copy">
+                        Try widening your keyword, switching city or category, or resetting all active filters.
+                    </p>
+                    <a class="hs-btn hs-btn--secondary" asp-area="" asp-controller="Property" asp-action="Index">Reset filters</a>
+                </div>
+            }
+            else
+            {
+                <div class="hs-listings-grid">
+                    @foreach (var item in Model.Items)
+                    {
+                        var isRent = string.Equals(item.Type?.Trim(), "For Rent", StringComparison.OrdinalIgnoreCase);
+                        var badgeClass = isRent ? "hs-badge--rent" : "hs-badge--sale";
+                        var typeLabel = string.IsNullOrWhiteSpace(item.Type) ? "Listing" : item.Type;
+                        var locationText = string.Join(", ", new[] { item.District, item.City }
+                            .Where(value => !string.IsNullOrWhiteSpace(value)));
+                        if (string.IsNullOrWhiteSpace(locationText))
+                        {
+                            locationText = item.Address ?? string.Empty;
+                        }
+
+                        <article class="hs-card">
+                            <div class="hs-card__media">
+                                @if (item.DealOfTheDay)
+                                {
+                                    <span class="hs-deal-tag">
+                                        <span class="hs-deal-tag__dot" aria-hidden="true"></span>
+                                        Deal of the day
+                                    </span>
+                                }
+                                <partial name="_FavoriteButton" model="new HomeScope_Dapper_UI.Models.Property.FavoriteButtonViewModel(item.ProductId, item.Title, Model.FavoriteIds.Contains(item.ProductId))" />
+                                @if (!string.IsNullOrWhiteSpace(item.CoverImage))
+                                {
+                                    <img class="hs-card__img"
+                                         src="@item.CoverImage"
+                                         alt="@item.Title"
+                                         loading="lazy"
+                                         decoding="async" />
+                                }
+                                else
+                                {
+                                    <div class="hs-card__placeholder" aria-hidden="true">
+                                        <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                                            <path d="M3 10.5L12 3L21 10.5M5 9.5V20H19V9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="hs-card__body">
+                                <div class="hs-card__meta">
+                                    <span class="hs-badge @badgeClass">@typeLabel</span>
+                                    @if (!string.IsNullOrWhiteSpace(item.CategoryName))
+                                    {
+                                        <span class="hs-card__category">@item.CategoryName</span>
+                                    }
+                                </div>
+
+                                <h3 class="hs-card__title">
+                                    <a asp-area="" asp-controller="Property" asp-action="Details" asp-route-id="@item.ProductId">@item.Title</a>
+                                </h3>
+
+                                @if (!string.IsNullOrWhiteSpace(locationText))
+                                {
+                                    <p class="hs-card__location">
+                                        <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                            <path d="M10 17.5C10 17.5 15.5 12.8 15.5 8.5C15.5 5.46 13.04 3 10 3C6.96 3 4.5 5.46 4.5 8.5C4.5 12.8 10 17.5 10 17.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                            <circle cx="10" cy="8.5" r="2" stroke="currentColor" stroke-width="1.6" />
+                                        </svg>
+                                        <span>@locationText</span>
+                                    </p>
+                                }
+
+                                <div class="hs-card__footer">
+                                    <div class="hs-price">
+                                        <span class="hs-price__amount">@item.Price.ToString("N2", priceCulture)&nbsp;₺</span>
+                                        @if (isRent)
+                                        {
+                                            <span class="hs-price__unit">/ month</span>
+                                        }
+                                    </div>
+                                    <span class="hs-card__cta" aria-hidden="true">
+                                        <span>View details</span>
+                                        <svg class="hs-icon" viewBox="0 0 20 20" fill="none">
+                                            <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="hs-pagination" aria-label="Listings pagination">
+                        @if (Model.CurrentPage > 1)
+                        {
+                            <a class="hs-page-btn"
+                               asp-area=""
+                               asp-controller="Property"
+                               asp-action="Index"
+                               asp-all-route-data="PageRoute(Model.CurrentPage - 1)">
+                                <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                <span>Previous</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="hs-page-btn hs-page-btn--disabled" aria-disabled="true">
+                                <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                <span>Previous</span>
+                            </span>
+                        }
+
+                        <div class="hs-page-numbers">
+                            @for (var p = 1; p <= Model.TotalPages; p++)
+                            {
+                                var showPage = p == 1 || p == Model.TotalPages || Math.Abs(p - Model.CurrentPage) <= 1;
+                                var showEllipsisBefore = p == Model.CurrentPage - 2 && p > 1;
+                                var showEllipsisAfter = p == Model.CurrentPage + 2 && p < Model.TotalPages;
+
+                                if (showEllipsisBefore || showEllipsisAfter)
+                                {
+                                    <span class="hs-page-ellipsis" aria-hidden="true">&hellip;</span>
+                                }
+                                else if (showPage)
+                                {
+                                    if (p == Model.CurrentPage)
+                                    {
+                                        <span class="hs-page-num is-active" aria-current="page">@p</span>
+                                    }
+                                    else
+                                    {
+                                        <a class="hs-page-num"
+                                           asp-area=""
+                                           asp-controller="Property"
+                                           asp-action="Index"
+                                           asp-all-route-data="PageRoute(p)">@p</a>
+                                    }
+                                }
+                            }
+                        </div>
+
+                        @if (Model.CurrentPage < Model.TotalPages)
+                        {
+                            <a class="hs-page-btn"
+                               asp-area=""
+                               asp-controller="Property"
+                               asp-action="Index"
+                               asp-all-route-data="PageRoute(Model.CurrentPage + 1)">
+                                <span>Next</span>
+                                <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="hs-page-btn hs-page-btn--disabled" aria-disabled="true">
+                                <span>Next</span>
+                                <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                        }
+                    </nav>
+                }
+            }
+        </div>
+    </section>
+</main>

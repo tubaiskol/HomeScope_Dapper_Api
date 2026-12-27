@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
-
-using Microsoft.AspNetCore.Authorization;
+﻿using System.Net;
 using HomeScope_Dapper_UI.DTOs.AuthDTOs;
+using HomeScope_Dapper_UI.DTOs.ProductDTOs;
+using HomeScope_Dapper_UI.Models.Profile;
 using HomeScope_Dapper_UI.Services;
-using System.Net;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HomeScope_Dapper_UI.Controllers
 {
@@ -21,10 +22,26 @@ namespace HomeScope_Dapper_UI.Controllers
             if ((id.HasValue && id.Value != currentUserId) || (userId.HasValue && userId.Value != currentUserId))
                 return Forbid();
 
-            var result = await apiClient.GetResultAsync<AccountProfileDto>("Account/me", cancellationToken);
+            var profileTask = apiClient.GetResultAsync<AccountProfileDto>("Account/me", cancellationToken);
+            var favoritesTask = apiClient.GetResultAsync<List<ResultProductDto>>("Favorites/mine", cancellationToken);
+
+            await Task.WhenAll(profileTask, favoritesTask);
+
+            var result = profileTask.Result;
             if (result.StatusCode == HttpStatusCode.Unauthorized) return Unauthorized();
             if (result.StatusCode == HttpStatusCode.Forbidden) return Forbid();
-            return result.Value is { } profile ? View(profile) : StatusCode(StatusCodes.Status502BadGateway);
+            if (result.Value is not { } profile)
+                return StatusCode(StatusCodes.Status502BadGateway);
+
+            var favoritesResult = favoritesTask.Result;
+            var viewModel = new ProfilePageViewModel
+            {
+                Profile = profile,
+                SavedProperties = favoritesResult.Value ?? [],
+                FavoritesUnavailable = favoritesResult.Value is null
+            };
+
+            return View(viewModel);
         }
     }
 }

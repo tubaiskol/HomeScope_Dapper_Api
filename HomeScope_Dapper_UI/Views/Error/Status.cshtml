@@ -1,0 +1,43 @@
+@model int
+
+@{
+    var (eyebrow, title, message, showSignIn) = Model switch
+    {
+        401 => ("401 · Authentication Required", "Sign in to continue", "You need to sign in to view this page or access your account area.", true),
+        403 => ("403 · Access Restricted", "You don’t have permission to view this page", "Your current account role does not allow access to this section.", false),
+        404 => ("404 · Not Found", "We couldn’t find that page", "The listing or page you requested may have moved or is no longer available.", false),
+        _ => ($"{Model} · Server Error", "Something went wrong", "An unexpected error occurred while processing your request. Please try again shortly.", false)
+    };
+
+    ViewData["Title"] = title;
+    Layout = "~/Views/Shared/_DefaultLayout.cshtml";
+}
+
+<main>
+    <section class="hs-section hs-error-section">
+        <div class="hs-container">
+            <div class="hs-error-card" role="status">
+                <span class="hs-error-code" aria-hidden="true">@Model</span>
+                <p class="hs-eyebrow">@eyebrow</p>
+                <h1 class="hs-error-title">@title</h1>
+                <p class="hs-error-copy">@message</p>
+
+                <div class="hs-error-actions">
+                    @if (showSignIn)
+                    {
+                        <a class="hs-btn hs-btn--primary hs-btn--lg" asp-area="" asp-controller="Login" asp-action="Index">Sign in</a>
+                    }
+                    else
+                    {
+                        <a class="hs-btn hs-btn--primary hs-btn--lg" asp-area="" asp-controller="Property" asp-action="Index">Browse all listings</a>
+                    }
+                    <a class="hs-btn hs-btn--secondary hs-btn--lg" asp-area="" asp-controller="Default" asp-action="Index">Back to home</a>
+                    @if (Model >= 500)
+                    {
+                        <a class="hs-btn hs-btn--ghost hs-btn--lg" asp-area="" asp-controller="Contact" asp-action="Index">Contact us</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</main>

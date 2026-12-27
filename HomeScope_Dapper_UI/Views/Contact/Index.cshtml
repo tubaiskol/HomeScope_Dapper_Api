@@ -1,0 +1,120 @@
+@model HomeScope_Dapper_UI.Models.Contact.ContactFormViewModel
+
+@{
+    ViewData["Title"] = "Contact Us";
+    Layout = "~/Views/Shared/_DefaultLayout.cshtml";
+    var successMessage = TempData["ContactSuccess"] as string;
+}
+
+<main>
+    <section class="hs-catalog-hero">
+        <div class="hs-container">
+            <div class="hs-catalog-hero__top">
+                <div>
+                    <p class="hs-eyebrow">Get in Touch</p>
+                    <h1 class="hs-catalog-hero__title">Contact HomeScope</h1>
+                    <p class="hs-section-subtitle">
+                        Ask a question about a listing, arrange a property viewing, or request a valuation.
+                    </p>
+                </div>
+                <a class="hs-btn hs-btn--secondary" asp-area="" asp-controller="Property" asp-action="Index">
+                    <span>Browse listings</span>
+                    <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="hs-section hs-section--catalog" aria-labelledby="contact-form-heading">
+        <div class="hs-container">
+            <div class="hs-contact-grid">
+                <aside class="hs-contact-aside">
+                    <div class="hs-contact-info-card">
+                        <p class="hs-eyebrow">How We Can Help</p>
+                        <h2 class="hs-contact-info-card__title">Clear guidance for buyers, tenants, and owners</h2>
+                        <p class="hs-contact-info-card__copy">
+                            Messages submitted here go directly to the HomeScope operations team so an advisor can follow up with details or viewing availability.
+                        </p>
+
+                        <div class="hs-contact-topics">
+                            <p class="hs-contact-topics__label">Quick topics</p>
+                            <div class="hs-contact-topics__list">
+                                <a class="hs-topic-chip" asp-area="" asp-controller="Contact" asp-action="Index" asp-route-subject="Property Viewing Request">Schedule a viewing</a>
+                                <a class="hs-topic-chip" asp-area="" asp-controller="Contact" asp-action="Index" asp-route-subject="Agent Guidance">Connect with an agent</a>
+                                <a class="hs-topic-chip" asp-area="" asp-controller="Contact" asp-action="Index" asp-route-subject="Property Valuation">Property valuation</a>
+                                <a class="hs-topic-chip" asp-area="" asp-controller="Contact" asp-action="Index" asp-route-subject="General Inquiry">General inquiry</a>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <div class="hs-form-card">
+                    <h2 class="hs-form-card__title" id="contact-form-heading">Send us a message</h2>
+                    <p class="hs-form-card__subtitle">All fields marked below are required.</p>
+
+                    @if (!string.IsNullOrWhiteSpace(successMessage))
+                    {
+                        <div class="hs-alert hs-alert--success" role="status">
+                            <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.7" />
+                                <path d="M6.8 10.3L9 12.5L13.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span>@successMessage</span>
+                        </div>
+                    }
+
+                    <div asp-validation-summary="ModelOnly" class="hs-alert hs-alert--error" role="alert"></div>
+
+                    <form asp-area="" asp-controller="Contact" asp-action="Index" method="post" class="hs-form" novalidate>
+                        @if (Model.ReturnPropertyId is > 0)
+                        {
+                            <input type="hidden" asp-for="ReturnPropertyId" />
+                        }
+
+                        <div class="hs-honeypot" aria-hidden="true">
+                            <label asp-for="Website">Website</label>
+                            <input asp-for="Website" tabindex="-1" autocomplete="off" />
+                        </div>
+
+                        <div class="hs-form-row">
+                            <div class="hs-form-field">
+                                <label class="hs-filter-label" asp-for="Name">Full name</label>
+                                <input class="hs-input" asp-for="Name" autocomplete="name" placeholder="Your full name" />
+                                <span asp-validation-for="Name" class="hs-field-error"></span>
+                            </div>
+
+                            <div class="hs-form-field">
+                                <label class="hs-filter-label" asp-for="Email">Email address</label>
+                                <input class="hs-input" asp-for="Email" type="email" autocomplete="email" placeholder="you@example.com" />
+                                <span asp-validation-for="Email" class="hs-field-error"></span>
+                            </div>
+                        </div>
+
+                        <div class="hs-form-field">
+                            <label class="hs-filter-label" asp-for="Subject">Subject</label>
+                            <input class="hs-input" asp-for="Subject" placeholder="What can we help you with?" />
+                            <span asp-validation-for="Subject" class="hs-field-error"></span>
+                        </div>
+
+                        <div class="hs-form-field">
+                            <label class="hs-filter-label" asp-for="Message">Message</label>
+                            <textarea class="hs-textarea" asp-for="Message" rows="5" placeholder="Share preferred times, questions about a listing, or details about your property..."></textarea>
+                            <span asp-validation-for="Message" class="hs-field-error"></span>
+                        </div>
+
+                        <div class="hs-form-actions">
+                            <button class="hs-btn hs-btn--primary hs-btn--lg" type="submit">
+                                <span>Send message</span>
+                                <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>

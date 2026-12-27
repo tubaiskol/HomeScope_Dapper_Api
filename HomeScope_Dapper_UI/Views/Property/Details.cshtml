@@ -1,16 +1,209 @@
-@model ResultProductDto
+@using System.Globalization
+@model HomeScope_Dapper_UI.Models.Property.PropertyDetailPageViewModel
 
 @{
-    ViewData["Title"] = Model.Title;
+    ViewData["Title"] = Model.Product.Title;
     Layout = "~/Views/Shared/_DefaultLayout.cshtml";
+    var priceCulture = CultureInfo.GetCultureInfo("tr-TR");
+    var inquirySuccess = TempData["InquirySuccess"] as string;
 }
 
-<main class="container py-5">
-    <a asp-controller="Default" asp-action="Index" asp-fragment="locations" class="btn btn-outline-primary mb-4">Back to listings</a>
-    <div data-live-url="@Url.Action("DetailsContent", "Property", new { id = Model.ProductId })"
-         data-live-event="ProductChanged" data-live-subscribe="SubscribeProduct" data-live-product-id="@Model.ProductId">
-        <partial name="_PropertyDetails" model="Model" />
-    </div>
+<main>
+    <section class="hs-detail-bar">
+        <div class="hs-container hs-detail-bar__inner">
+            <a class="hs-btn hs-btn--secondary" asp-area="" asp-controller="Property" asp-action="Index">
+                <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M15.5 10H4.5M4.5 10L9 5.5M4.5 10L9 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>All listings</span>
+            </a>
+
+            <div class="hs-detail-bar__actions">
+                <partial name="_FavoriteButton" model="new HomeScope_Dapper_UI.Models.Property.FavoriteButtonViewModel(Model.Product.ProductId, Model.Product.Title, Model.IsFavorite, ShowLabel: true)" />
+                <a class="hs-btn hs-btn--ghost" asp-area="" asp-controller="Default" asp-action="Index" asp-fragment="locations">
+                    <span>Back to home</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="hs-section hs-section--detail">
+        <div class="hs-container">
+            <div data-live-url="@Url.Action("DetailsContent", "Property", new { id = Model.Product.ProductId })"
+                 data-live-event="ProductChanged"
+                 data-live-subscribe="SubscribeProduct"
+                 data-live-product-id="@Model.Product.ProductId">
+                <partial name="_PropertyDetails" model="Model.Product" />
+            </div>
+        </div>
+    </section>
+
+    <section class="hs-section hs-section--warm" id="inquiry" aria-labelledby="inquiry-heading">
+        <div class="hs-container">
+            <div class="hs-contact-grid">
+                <div class="hs-contact-aside">
+                    <div class="hs-contact-info-card">
+                        <p class="hs-eyebrow">Interested in this property?</p>
+                        <h2 class="hs-contact-info-card__title" id="inquiry-heading">Request Info or Schedule a Viewing</h2>
+                        <p class="hs-contact-info-card__copy">
+                            Send a message about <strong>@Model.Product.Title</strong>. Share your preferred dates or any questions about terms, availability, or neighborhood details.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="hs-form-card">
+                    @if (!string.IsNullOrWhiteSpace(inquirySuccess))
+                    {
+                        <div class="hs-alert hs-alert--success" role="status">
+                            <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.7" />
+                                <path d="M6.8 10.3L9 12.5L13.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span>@inquirySuccess</span>
+                        </div>
+                    }
+
+                    <div asp-validation-summary="ModelOnly" class="hs-alert hs-alert--error" role="alert"></div>
+
+                    <form asp-area="" asp-controller="Property" asp-action="Details" asp-route-id="@Model.Product.ProductId" method="post" class="hs-form" novalidate>
+                        <input type="hidden" asp-for="Inquiry.ReturnPropertyId" />
+
+                        <div class="hs-honeypot" aria-hidden="true">
+                            <label asp-for="Inquiry.Website">Website</label>
+                            <input asp-for="Inquiry.Website" tabindex="-1" autocomplete="off" />
+                        </div>
+
+                        <div class="hs-form-row">
+                            <div class="hs-form-field">
+                                <label class="hs-filter-label" asp-for="Inquiry.Name">Full name</label>
+                                <input class="hs-input" asp-for="Inquiry.Name" autocomplete="name" placeholder="Your full name" />
+                                <span asp-validation-for="Inquiry.Name" class="hs-field-error"></span>
+                            </div>
+
+                            <div class="hs-form-field">
+                                <label class="hs-filter-label" asp-for="Inquiry.Email">Email address</label>
+                                <input class="hs-input" asp-for="Inquiry.Email" type="email" autocomplete="email" placeholder="you@example.com" />
+                                <span asp-validation-for="Inquiry.Email" class="hs-field-error"></span>
+                            </div>
+                        </div>
+
+                        <div class="hs-form-field">
+                            <label class="hs-filter-label" asp-for="Inquiry.Subject">Subject</label>
+                            <input class="hs-input" asp-for="Inquiry.Subject" />
+                            <span asp-validation-for="Inquiry.Subject" class="hs-field-error"></span>
+                        </div>
+
+                        <div class="hs-form-field">
+                            <label class="hs-filter-label" asp-for="Inquiry.Message">Message</label>
+                            <textarea class="hs-textarea" asp-for="Inquiry.Message" rows="4" placeholder="Ask about availability, viewing times, or listing details..."></textarea>
+                            <span asp-validation-for="Inquiry.Message" class="hs-field-error"></span>
+                        </div>
+
+                        <div class="hs-form-actions">
+                            <button class="hs-btn hs-btn--primary hs-btn--lg" type="submit">
+                                <span>Send inquiry</span>
+                                <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.SimilarListings.Count > 0)
+    {
+        <section class="hs-section" aria-labelledby="similar-heading">
+            <div class="hs-container">
+                <div class="hs-section-head">
+                    <div class="hs-section-head__copy">
+                        <p class="hs-eyebrow">Keep Exploring</p>
+                        <h2 class="hs-section-title" id="similar-heading">Similar Properties</h2>
+                    </div>
+                    <a class="hs-btn hs-btn--secondary" asp-area="" asp-controller="Property" asp-action="Index">See all listings</a>
+                </div>
+
+                <div class="hs-listings-grid">
+                    @foreach (var item in Model.SimilarListings)
+                    {
+                        var isRent = string.Equals(item.Type?.Trim(), "For Rent", StringComparison.OrdinalIgnoreCase);
+                        var badgeClass = isRent ? "hs-badge--rent" : "hs-badge--sale";
+                        var typeLabel = string.IsNullOrWhiteSpace(item.Type) ? "Listing" : item.Type;
+                        var locationText = string.Join(", ", new[] { item.District, item.City }
+                            .Where(value => !string.IsNullOrWhiteSpace(value)));
+
+                        <article class="hs-card">
+                            <div class="hs-card__media">
+                                @if (item.DealOfTheDay)
+                                {
+                                    <span class="hs-deal-tag">
+                                        <span class="hs-deal-tag__dot" aria-hidden="true"></span>
+                                        Deal of the day
+                                    </span>
+                                }
+                                <partial name="_FavoriteButton" model="new HomeScope_Dapper_UI.Models.Property.FavoriteButtonViewModel(item.ProductId, item.Title, Model.FavoriteIds.Contains(item.ProductId))" />
+                                @if (!string.IsNullOrWhiteSpace(item.CoverImage))
+                                {
+                                    <img class="hs-card__img" src="@item.CoverImage" alt="@item.Title" loading="lazy" decoding="async" />
+                                }
+                                else
+                                {
+                                    <div class="hs-card__placeholder" aria-hidden="true">
+                                        <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                                            <path d="M3 10.5L12 3L21 10.5M5 9.5V20H19V9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="hs-card__body">
+                                <div class="hs-card__meta">
+                                    <span class="hs-badge @badgeClass">@typeLabel</span>
+                                    @if (!string.IsNullOrWhiteSpace(item.CategoryName))
+                                    {
+                                        <span class="hs-card__category">@item.CategoryName</span>
+                                    }
+                                </div>
+
+                                <h3 class="hs-card__title">
+                                    <a asp-area="" asp-controller="Property" asp-action="Details" asp-route-id="@item.ProductId">@item.Title</a>
+                                </h3>
+
+                                @if (!string.IsNullOrWhiteSpace(locationText))
+                                {
+                                    <p class="hs-card__location">
+                                        <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                            <path d="M10 17.5C10 17.5 15.5 12.8 15.5 8.5C15.5 5.46 13.04 3 10 3C6.96 3 4.5 5.46 4.5 8.5C4.5 12.8 10 17.5 10 17.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                            <circle cx="10" cy="8.5" r="2" stroke="currentColor" stroke-width="1.6" />
+                                        </svg>
+                                        <span>@locationText</span>
+                                    </p>
+                                }
+
+                                <div class="hs-card__footer">
+                                    <div class="hs-price">
+                                        <span class="hs-price__amount">@item.Price.ToString("N2", priceCulture)&nbsp;₺</span>
+                                        @if (isRent)
+                                        {
+                                            <span class="hs-price__unit">/ month</span>
+                                        }
+                                    </div>
+                                    <span class="hs-card__cta" aria-hidden="true">
+                                        <span>View details</span>
+                                        <svg class="hs-icon" viewBox="0 0 20 20" fill="none">
+                                            <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </div>
+        </section>
+    }
 </main>
 
 @section Scripts {

@@ -3,35 +3,183 @@
 
 @if (Model is null)
 {
-    <div class="alert alert-info" role="status">This property is no longer available.</div>
+    <div class="hs-empty-state" role="status">
+        <div class="hs-empty-state__icon" aria-hidden="true">
+            <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                <path d="M3 10.5L12 3L21 10.5M5 9.5V20H19V9.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </div>
+        <h2 class="hs-empty-state__title">This property is no longer available</h2>
+        <p class="hs-empty-state__copy">
+            This listing may have been removed or sold. Explore the catalog to see other available properties.
+        </p>
+        <a class="hs-btn hs-btn--secondary" asp-area="" asp-controller="Property" asp-action="Index">Browse all listings</a>
+    </div>
 }
 else
 {
     var priceCulture = CultureInfo.GetCultureInfo("tr-TR");
-    var priceUnit = string.Equals(Model.Type?.Trim(), "For Rent", StringComparison.OrdinalIgnoreCase) ? "₺ / month" : "₺";
-    var location = string.Join(", ", new[] { Model.Address, Model.District, Model.City }
+    var isRent = string.Equals(Model.Type?.Trim(), "For Rent", StringComparison.OrdinalIgnoreCase);
+    var badgeClass = isRent ? "hs-badge--rent" : "hs-badge--sale";
+    var typeLabel = string.IsNullOrWhiteSpace(Model.Type) ? "Listing" : Model.Type;
+    var cityLine = string.Join(", ", new[] { Model.District, Model.City }
+        .Where(value => !string.IsNullOrWhiteSpace(value)));
+    var fullLocation = string.Join(", ", new[] { Model.Address, Model.District, Model.City }
         .Where(value => !string.IsNullOrWhiteSpace(value)));
 
-    <article class="row align-items-start">
-        @if (!string.IsNullOrWhiteSpace(Model.CoverImage))
-        {
-            <div class="col-lg-7 mb-4 mb-lg-0">
-                <img src="@Model.CoverImage" alt="@Model.Title" class="img-fluid w-100 rounded" />
-            </div>
-        }
-        <div class="col-lg">
-            <p class="mb-2">@Model.Type @if (!string.IsNullOrWhiteSpace(Model.CategoryName)) { <text>· @Model.CategoryName</text> }</p>
-            <h1 class="title-big mb-3">@Model.Title</h1>
-            <p class="h4 mb-3">@Model.Price.ToString("N2", priceCulture) <small>@priceUnit</small></p>
-            <p class="mb-3">@location</p>
-            @if (Model.AdvertDate is { } advertDate)
-            {
-                <p class="small text-muted">Listed <time datetime="@advertDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@advertDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)</time></p>
-            }
+    var hasAdvisor = !string.IsNullOrWhiteSpace(Model.EmployeeName);
+    var advisorInitials = "HS";
+    if (hasAdvisor)
+    {
+        var parts = Model.EmployeeName!.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        advisorInitials = parts.Length >= 2
+            ? string.Concat(char.ToUpperInvariant(parts[0][0]), char.ToUpperInvariant(parts[1][0]))
+            : parts[0].Length >= 2 ? parts[0][..2].ToUpperInvariant() : parts[0].ToUpperInvariant();
+    }
+
+    <article class="hs-detail-grid">
+        <div class="hs-detail-media">
             @if (Model.DealOfTheDay)
             {
-                <span class="badge bg-warning text-dark">Deal of the day</span>
+                <span class="hs-deal-tag">
+                    <span class="hs-deal-tag__dot" aria-hidden="true"></span>
+                    Deal of the day
+                </span>
             }
+            @if (!string.IsNullOrWhiteSpace(Model.CoverImage))
+            {
+                <img class="hs-detail-media__img"
+                     src="@Model.CoverImage"
+                     alt="@Model.Title"
+                     fetchpriority="high" />
+            }
+            else
+            {
+                <div class="hs-card__placeholder" aria-hidden="true">
+                    <svg class="hs-icon" viewBox="0 0 24 24" fill="none">
+                        <path d="M3 10.5L12 3L21 10.5M5 9.5V20H19V9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+            }
+        </div>
+
+        <div class="hs-detail-summary">
+            <div class="hs-card__meta">
+                <span class="hs-badge @badgeClass">@typeLabel</span>
+                @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
+                {
+                    <span class="hs-card__category">@Model.CategoryName</span>
+                }
+            </div>
+
+            <h1 class="hs-detail-title">@Model.Title</h1>
+
+            @if (!string.IsNullOrWhiteSpace(cityLine))
+            {
+                <p class="hs-detail-location">
+                    <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M10 17.5C10 17.5 15.5 12.8 15.5 8.5C15.5 5.46 13.04 3 10 3C6.96 3 4.5 5.46 4.5 8.5C4.5 12.8 10 17.5 10 17.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="10" cy="8.5" r="2" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                    <span>@cityLine</span>
+                </p>
+            }
+
+            <div class="hs-detail-price">
+                <span class="hs-detail-price__amount">@Model.Price.ToString("N2", priceCulture)&nbsp;₺</span>
+                @if (isRent)
+                {
+                    <span class="hs-detail-price__unit">/ month</span>
+                }
+            </div>
+
+            <dl class="hs-detail-facts">
+                @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
+                {
+                    <div class="hs-detail-fact">
+                        <dt>Category</dt>
+                        <dd>@Model.CategoryName</dd>
+                    </div>
+                }
+                <div class="hs-detail-fact">
+                    <dt>Listing Type</dt>
+                    <dd>@typeLabel</dd>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(fullLocation))
+                {
+                    <div class="hs-detail-fact hs-detail-fact--wide">
+                        <dt>Address</dt>
+                        <dd>@fullLocation</dd>
+                    </div>
+                }
+                @if (Model.AdvertDate is { } advertDate)
+                {
+                    <div class="hs-detail-fact">
+                        <dt>Listed</dt>
+                        <dd><time datetime="@advertDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@advertDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)</time></dd>
+                    </div>
+                }
+            </dl>
+
+            @if (hasAdvisor)
+            {
+                <div class="hs-advisor-card">
+                    <div class="hs-advisor-card__head">
+                        <div class="hs-advisor-avatar" aria-hidden="true">
+                            @if (!string.IsNullOrWhiteSpace(Model.EmployeeImageUrl))
+                            {
+                                <img src="@Model.EmployeeImageUrl" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span>@advisorInitials</span>
+                            }
+                        </div>
+                        <div>
+                            <p class="hs-advisor-card__eyebrow">Listing Advisor</p>
+                            <p class="hs-advisor-card__name">@Model.EmployeeName</p>
+                            @if (!string.IsNullOrWhiteSpace(Model.EmployeeTitle))
+                            {
+                                <p class="hs-advisor-card__title">@Model.EmployeeTitle</p>
+                            }
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.EmployeePhoneNumber) || !string.IsNullOrWhiteSpace(Model.EmployeeMail))
+                    {
+                        <div class="hs-advisor-card__contacts">
+                            @if (!string.IsNullOrWhiteSpace(Model.EmployeePhoneNumber))
+                            {
+                                <a class="hs-advisor-link" href="tel:@Model.EmployeePhoneNumber">
+                                    <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                        <path d="M5.5 3.5H8L9.2 6.8L7.4 8C8.3 9.9 10.1 11.7 12 12.6L13.2 10.8L16.5 12V14.5C16.5 15.6 15.6 16.5 14.5 16.5C8.7 16.5 3.5 11.3 3.5 5.5C3.5 4.4 4.4 3.5 5.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    <span>@Model.EmployeePhoneNumber</span>
+                                </a>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(Model.EmployeeMail))
+                            {
+                                <a class="hs-advisor-link" href="mailto:@Model.EmployeeMail">
+                                    <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                        <rect x="3" y="4.5" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.6" />
+                                        <path d="M3.5 6L10 10.5L16.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    <span>@Model.EmployeeMail</span>
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="hs-detail-cta-row">
+                <a class="hs-btn hs-btn--primary hs-btn--lg" href="#inquiry">
+                    <span>Request info or viewing</span>
+                    <svg class="hs-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+            </div>
         </div>
     </article>
 }

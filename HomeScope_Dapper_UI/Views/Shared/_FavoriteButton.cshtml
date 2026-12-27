@@ -1,0 +1,95 @@
+@model HomeScope_Dapper_UI.Models.Property.FavoriteButtonViewModel
+
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var labelText = Model.IsFavorite ? "Saved" : "Save property";
+    var ariaLabel = Model.IsFavorite
+        ? $"Remove {Model.Title} from saved properties"
+        : $"Save {Model.Title} to saved properties";
+}
+
+@if (Model.ShowLabel)
+{
+    if (isAuthenticated)
+    {
+        <form class="hs-account__form"
+              data-hs-fav-form
+              data-product-id="@Model.ProductId"
+              data-title="@Model.Title"
+              data-show-label="true"
+              asp-area=""
+              asp-controller="Favorites"
+              asp-action="Toggle"
+              asp-route-productId="@Model.ProductId"
+              method="post">
+            <input type="hidden" name="isFavorite" value="@(Model.IsFavorite ? "true" : "false")" />
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <button class="hs-btn @(Model.IsFavorite ? "hs-btn--saved" : "hs-btn--secondary")"
+                    type="submit"
+                    aria-pressed="@(Model.IsFavorite ? "true" : "false")"
+                    aria-label="@ariaLabel">
+                <svg class="hs-icon" viewBox="0 0 24 24" fill="@(Model.IsFavorite ? "currentColor" : "none")" aria-hidden="true">
+                    <path d="M12 20.5C12 20.5 4 15.2 4 9.5C4 6.7 6.2 4.5 9 4.5C10.7 4.5 12 5.4 12 5.4C12 5.4 13.3 4.5 15 4.5C17.8 4.5 20 6.7 20 9.5C20 15.2 12 20.5 12 20.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span data-hs-fav-label>@labelText</span>
+            </button>
+        </form>
+    }
+    else
+    {
+        <a class="hs-btn hs-btn--secondary"
+           asp-area=""
+           asp-controller="Login"
+           asp-action="Index"
+           asp-route-returnUrl="@returnUrl"
+           aria-label="Sign in to save @Model.Title">
+            <svg class="hs-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 20.5C12 20.5 4 15.2 4 9.5C4 6.7 6.2 4.5 9 4.5C10.7 4.5 12 5.4 12 5.4C12 5.4 13.3 4.5 15 4.5C17.8 4.5 20 6.7 20 9.5C20 15.2 12 20.5 12 20.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Save property</span>
+        </a>
+    }
+}
+else
+{
+    if (isAuthenticated)
+    {
+        <form class="hs-fav-form"
+              data-hs-fav-form
+              data-product-id="@Model.ProductId"
+              data-title="@Model.Title"
+              data-show-label="false"
+              asp-area=""
+              asp-controller="Favorites"
+              asp-action="Toggle"
+              asp-route-productId="@Model.ProductId"
+              method="post">
+            <input type="hidden" name="isFavorite" value="@(Model.IsFavorite ? "true" : "false")" />
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <button class="hs-fav-btn @(Model.IsFavorite ? "is-saved" : null)"
+                    type="submit"
+                    aria-pressed="@(Model.IsFavorite ? "true" : "false")"
+                    aria-label="@ariaLabel"
+                    title="@labelText">
+                <svg class="hs-icon" viewBox="0 0 24 24" fill="@(Model.IsFavorite ? "currentColor" : "none")" aria-hidden="true">
+                    <path d="M12 20.5C12 20.5 4 15.2 4 9.5C4 6.7 6.2 4.5 9 4.5C10.7 4.5 12 5.4 12 5.4C12 5.4 13.3 4.5 15 4.5C17.8 4.5 20 6.7 20 9.5C20 15.2 12 20.5 12 20.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </form>
+    }
+    else
+    {
+        <a class="hs-fav-btn hs-fav-form"
+           asp-area=""
+           asp-controller="Login"
+           asp-action="Index"
+           asp-route-returnUrl="@returnUrl"
+           aria-label="Sign in to save @Model.Title"
+           title="Sign in to save">
+            <svg class="hs-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 20.5C12 20.5 4 15.2 4 9.5C4 6.7 6.2 4.5 9 4.5C10.7 4.5 12 5.4 12 5.4C12 5.4 13.3 4.5 15 4.5C17.8 4.5 20 6.7 20 9.5C20 15.2 12 20.5 12 20.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </a>
+    }
+}
