@@ -2,10 +2,10 @@
 
 **A real estate platform with role-based access and live updates.**
 
-![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square)
-![Dapper](https://img.shields.io/badge/Data%20Access-Dapper-2563EB?style=flat-square)
-![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Active-A64827?style=flat-square)
+![.NET 10](docs/badges/dotnet.svg)
+![Data Access: Dapper](docs/badges/dapper.svg)
+![Database: SQL Server](docs/badges/sql-server.svg)
+![Status: Active](docs/badges/status.svg)
 
 HomeScope brings property browsing, agency operations, and site administration into one application. A separate ASP.NET Core API serves an MVC frontend, with SQL Server data access handled through Dapper.
 

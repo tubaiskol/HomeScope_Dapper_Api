@@ -1,4 +1,11 @@
-# Exclude third-party vendor libraries and legacy template assets from GitHub language statistics
+# Exclude third-party vendor libraries, legacy template assets, and documentation SVGs from GitHub language statistics
 HomeScope_Dapper_UI/wwwroot/lib/** linguist-vendored
+HomeScope_Dapper_UI/wwwroot/lib/* linguist-vendored
+HomeScope_Dapper_UI/wwwroot/lib/**/* linguist-vendored
 HomeScope_Dapper_UI/wwwroot/dashmin-1.0.0/** linguist-vendored
+HomeScope_Dapper_UI/wwwroot/dashmin-1.0.0/* linguist-vendored
+HomeScope_Dapper_UI/wwwroot/dashmin-1.0.0/**/* linguist-vendored
 HomeScope_Dapper_UI/wwwroot/starter/** linguist-vendored
+HomeScope_Dapper_UI/wwwroot/starter/* linguist-vendored
+HomeScope_Dapper_UI/wwwroot/starter/**/* linguist-vendored
+docs/** linguist-documentation
