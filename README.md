@@ -3,9 +3,9 @@
 **A real estate platform with role-based access and live updates.**
 
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square)
-![Dapper](https://img.shields.io/badge/Data_Access-Dapper-2563EB?style=flat-square)
-![SQL Server](https://img.shields.io/badge/Database-SQL_Server-CC2927?style=flat-square)
-![Status](https://img.shields.io/badge/Status-In_Development-FF9828?style=flat-square)
+![Dapper](https://img.shields.io/badge/Data%20Access-Dapper-2563EB?style=flat-square)
+![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Active-A64827?style=flat-square)
 
 HomeScope brings property browsing, agency operations, and site administration into one application. A separate ASP.NET Core API serves an MVC frontend, with SQL Server data access handled through Dapper.
 
@@ -29,21 +29,21 @@ Screenshots from the running application with demo data.
 
 | Area | Experience |
 | --- | --- |
-| **Public site & Members** | Browse sale and rental properties, view listing details, register, and access a personal profile. |
+| **Public site & Members** | Browse, search, filter, and paginate sale/rental listings, switch light/dark themes, view property details with advisor info, submit inquiries, manage a personal profile, and save favorites. |
 | **Admin panel** | Manage listings, categories, employees, and site content; review statistics and messages; organize work on a drag-and-drop task board. |
-| **Agent area** | Sign in through a dedicated portal and view only listings assigned to the agent's own account. |
+| **Agent area** | Sign in through a dedicated portal to view, create, edit, and remove only listings owned by the agent's linked employee account. |
 
 ## Engineering Highlights
 
-- **Access control:** JWT authentication, hashed passwords, server-side role checks, and ownership checks protect personal and agent data.
-- **Live updates:** SignalR events trigger AJAX updates to relevant page sections, keeping listings, messages, and tasks current without a full reload.
-- **API integration:** Shared HTTP clients connect the MVC application to the API; repositories use parameterized SQL with Dapper.
-- **Figma-based UI:** Shared Razor components bring a warm terracotta palette, dark navigation, responsive tables, and consistent forms to Admin and Agent panels. Four dedicated authentication screens use the same visual identity.
-- **Useful reporting:** The dashboard separates average sale prices from monthly rents and summarizes listing activity.
+- **Access control & hardening:** JWT authentication, hashed passwords, server-side role and ownership checks, origin-restricted CORS, and rate limiting on auth and public contact endpoints.
+- **Live updates:** SignalR events trigger AJAX updates to relevant page sections, keeping deals, listing details, messages, and tasks current without a full reload.
+- **SQL search & API integration:** Shared HTTP clients and request-scoped caching connect the MVC frontend to the API; repositories use parameterized Dapper SQL with server-side `OFFSET/FETCH` pagination.
+- **Unified design system:** Shared warm terracotta and espresso design tokens power the public storefront (with light/dark mode), authentication screens, and Admin/Agent panels.
+- **Automated testing:** An xUnit test suite verifies authorization matrices, account/favorites/agent ownership isolation, search validation, and public contact submission.
 
 ## Built With
 
-**C# · .NET 10 · ASP.NET Core Web API & MVC · Dapper · SQL Server · SignalR · JWT · Bootstrap · JavaScript · Swagger**
+**C# · .NET 10 · ASP.NET Core Web API & MVC · Dapper · SQL Server · SignalR · JWT · xUnit · Bootstrap · JavaScript · Swagger**
 
 ## Run Locally
 
@@ -53,8 +53,6 @@ See the [technical guide](docs/TECHNICAL_GUIDE.md) for database setup, account p
 
 ## About
 
-Developed by [Tuba İşkol](https://github.com/tubaiskol), following Murat Yücedağ's real estate API and Dapper course, with project-specific authentication, data isolation, live updates, and interface work.
+Developed by [Tuba İşkol](https://github.com/tubaiskol), following Murat Yücedağ's real estate API and Dapper course, with project-specific authentication, data isolation, live updates, public search/favorites, automated tests, and custom interface design.
 
-The project is actively developed. Search, filtering, and Member favorites are planned.
-
-Public and admin interfaces build on Estate Sale by W3layouts and Dashmin by HTML Codex, with authentication and panel layouts adapted from the project's [Figma references](design-reference/admin-agent/). Manrope retains its [SIL Open Font License](HomeScope_Dapper_UI/wwwroot/fonts/auth/OFL.txt).
+The admin shell builds on Dashmin by HTML Codex, while the public storefront, authentication screens, and panel redesign follow the project's [Figma references](design-reference/admin-agent/). Manrope retains its [SIL Open Font License](HomeScope_Dapper_UI/wwwroot/fonts/auth/OFL.txt).
